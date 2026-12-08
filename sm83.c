@@ -1,0 +1,12 @@
+#include "sm83.h"
+#include <stdint.h>
+#include "memory.h"
+
+//TODO - FAZER O stack_push e devolver o valor correto direto
+void stack_push(uint16_t* stack_pointer, 
+		Memory* mem,
+		uint16_t couple_value) {
+	mem->data[*stack_pointer - 1] = (uint8_t)(couple_value >> 8);
+		mem->data[*stack_pointer - 2] = (uint8_t)couple_value;
+	*stack_pointer = *stack_pointer - 2;
+}
