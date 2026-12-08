@@ -1,0 +1,26 @@
+# IDE (JetBrains / CLion)
+.idea/
+
+# Executáveis gerados pelo make
+gbemulator
+test_*
+!test_*.c
+
+# Arquivos de compilação
+*.o
+*.out
+*.a
+*.so
+
+# Binários compilados nas anotações
+Anotações/bitwise
+Anotações/main
+
+# ROMs: jogos comerciais não devem ir para o repositório
+*.gb
+*.gbc
+
+# Ferramentas do editor
+tags
+compile_commands.json
+.cache/
