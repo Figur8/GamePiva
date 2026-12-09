@@ -9,7 +9,7 @@ typedef struct {
     uint8_t C;
     uint8_t D;
     uint8_t E;
-    uint8_t F; //Last 4 bytes are zero
+    uint8_t F; //High byte are flags, Low byte are zero forever
     uint8_t H;
     uint8_t L;
 } Registers;
@@ -29,4 +29,4 @@ uint16_t get_de_register(const Registers* reg);
 void set_de_register(Registers* reg, const uint8_t value_d, const uint8_t value_e);
 
 uint16_t get_hl_register(const Registers* reg);
-void set_hl_register(Registers* reg, const uint8_t value_l, const uint8_t value_h);
+void set_hl_register(Registers* reg, const uint8_t value_h, const uint8_t value_l);

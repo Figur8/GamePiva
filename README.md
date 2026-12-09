@@ -6,6 +6,8 @@ Um emulador do Game Boy clássico (DMG) escrito em C, como hobby de estudo.
 
 Este é um projeto de tempo livre. O objetivo não é fazer o emulador mais rápido, mais completo ou mais bonito, e sim **aprender**: entender como o hardware do Game Boy funciona, peça por peça, e praticar C no caminho.
 
+Também vale avisar: eu não sei C. Este projeto é uma das minhas primeiras experiências com a linguagem, então ponteiros, structs, headers e o `make` estão sendo aprendidos aqui mesmo, errando bastante no caminho. Se o código parecer de quem está começando, é porque é.
+
 Por isso, muita coisa aqui está longe do jeito "certo" ou mais eficiente de fazer. Em vários casos eu sei como fazer diferente, e às vezes melhor. Mas é o meu tempo livre: só vou melhorar alguma coisa quando melhorar for divertido. Se uma solução simples resolve e me ensina o que eu queria aprender, ela fica.
 
 ## Como o projeto é feito

@@ -10,3 +10,13 @@ void stack_push(uint16_t* stack_pointer,
 		mem->data[*stack_pointer - 2] = (uint8_t)couple_value;
 	*stack_pointer = *stack_pointer - 2;
 }
+
+void stack_pop(uint16_t* stack_pointer, 
+		Registers* reg,
+		Memory* mem,
+		PairSetter set_pair) {
+	uint8_t low = mem->data[*stack_pointer];
+	uint8_t high = mem->data[*stack_pointer + 1];
+	*stack_pointer = *stack_pointer + 2;
+	set_pair(reg, high, low);
+};

@@ -92,6 +92,31 @@ void test_stack_pointer_operations() {
 	} else {
 		printf("	FAIL\n");
 	}
+	printf("POP a couple register\n");
+	Memory mem3 = {0};
+	Registers reg3 = {
+		.PC = 0x0000,
+		.SP = 0xFFFE,
+		.A = 0x11,
+		.B = 0x33,
+		.C = 0x44,
+		.D = 0x00,
+		.E = 0x00,
+		.F = 0x22,
+		.H = 0x00,
+		.L = 0x00
+	};
+	stack_push(&reg3.SP, &mem3, get_af_register(&reg3));
+	stack_push(&reg3.SP, &mem3, get_bc_register(&reg3));
+	stack_pop(&reg3.SP, &reg3, &mem3, set_de_register);
+	int got10 = 0xFFFC;
+	if(got10 == reg3.SP){
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	//TODO - Precisamos fazer a implementação nos registradores sobre o registrador F sempre ficar zerado ao fazer o set
+	
 }
 
 int main(void) {

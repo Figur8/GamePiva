@@ -36,7 +36,7 @@ uint16_t get_hl_register(const Registers* reg) {
     return virtual_register;
 }
 
-void set_hl_register(Registers* reg, const uint8_t value_l, const uint8_t value_h) {
+void set_hl_register(Registers* reg, const uint8_t value_h, const uint8_t value_l) {
     reg->H = value_h;
     reg->L = value_l;
 }
