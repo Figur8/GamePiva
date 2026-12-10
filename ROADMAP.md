@@ -16,73 +16,73 @@ O emulador é montado como o MAME: cada peça física do Game Boy vira um módul
 
 Os termos aparecem em ordem de uso no roadmap. A coluna da direita compara cada um com algo do dia a dia.
 
-| Termo | O que é | Comparação |
-| --- | --- | --- |
-| Núcleo SM83 | A parte do chip que executa o programa do jogo, uma instrução por vez | O cozinheiro que segue a receita linha por linha |
-| Instrução | Um comando pequeno: somar, copiar um byte, pular para outra parte | Uma linha da receita |
-| Opcode | O número que identifica cada instrução dentro da ROM | O número da linha num cardápio |
-| Registrador | Uma gaveta pequena dentro do núcleo que guarda um número | O bloco de notas ao lado do fogão |
-| Flag | Um bit que lembra o resultado da última conta (deu zero? passou do limite?) | Uma luz no painel do carro |
-| Pilha e SP | Área da memória para guardar coisas temporárias; o SP marca onde ela está | Uma pilha de pratos e o dedo apontando o de cima |
-| Disassembler | Programa que traduz os números da ROM de volta em nomes de instruções | Transformar código de barras em nome do produto |
-| Trace | Registro de cada instrução executada e do estado depois dela | A caixa-preta de um avião |
-| Endereço | O número de uma posição, de 0000 a FFFF | O número de uma casa na rua |
-| Barramento | Os fios que levam o endereço e o byte entre as peças | A rua por onde passa o carteiro |
-| Decodificador | O circuito que olha o endereço e escolhe qual peça vai responder | O carteiro que lê o endereço e escolhe a casa |
-| ROM | Memória só de leitura onde fica o jogo | Um livro impresso |
-| RAM | Memória que pode ser lida e escrita, e apaga ao desligar | Um quadro branco |
-| WRAM | A RAM principal do jogo, 8 KiB, num chip da placa | O quadro branco grande da sala |
-| HRAM | RAM pequena e rápida, 127 bytes, dentro do chip principal | Um post-it colado no monitor |
-| Eco | Faixa de endereços que leva à mesma WRAM por outro caminho | Duas portas para o mesmo quarto |
-| Boot ROM | Programa de 256 bytes que roda ao ligar e depois some | A tela de abertura antes do jogo |
-| Hexdump | Lista dos bytes de uma faixa, escritos em hexadecimal | Uma foto da prateleira mostrando cada caixa |
-| Interrupção | Um aviso do hardware que faz o núcleo parar o que faz e atender | A campainha tocando no meio do jantar |
-| IE e IF | IE diz quais avisos estão permitidos; IF diz quais estão pedindo | Lista de quem pode tocar a campainha, e quem tocou |
-| Vetor | O endereço fixo para onde o núcleo pula ao atender um aviso | O ramal para onde cada ligação é transferida |
-| Timer, DIV e TIMA | Contadores que andam sozinhos; o TIMA avisa quando chega ao fim | Um cronômetro de cozinha |
-| Ciclo (T-cycle e M-cycle) | A menor batida do relógio (T) e um grupo de 4 batidas (M), o tempo de um acesso à memória | Os segundos e os passos de uma marcha |
-| Cristal | A peça que gera o relógio de 4,194304 MHz para todo o console | O metrônomo da banda |
-| Cartucho | A fita do jogo: ROM, às vezes RAM com bateria, e o MBC | O disco do jogo |
-| Banco | Um pedaço de 16 KiB da ROM; só dois aparecem por vez | As páginas abertas de um livro grande |
-| MBC1 | Chip do cartucho que troca qual banco está visível | Quem vira a página do livro |
-| Cabeçalho | Os bytes no começo da ROM que dizem nome, tipo e tamanho do jogo | A ficha técnica na contracapa |
-| PPU | O circuito de vídeo que desenha a tela linha por linha | O pintor que pinta uma faixa da parede por vez |
-| VRAM | RAM do vídeo, onde ficam os desenhos e o mapa do fundo | A caixa de tintas e moldes do pintor |
-| Tile | Um quadradinho de 8×8 pixels; a tela é montada com eles | Um azulejo |
-| Sprite e OAM | Sprite é uma figura que se move (o Kirby); a OAM guarda posição e forma dos 40 sprites | Os bonecos de um teatro e a lista de onde cada um está |
-| DMA | Cópia automática de 160 bytes para a OAM, sem o núcleo copiar um por um | Uma esteira em vez de carregar caixa por caixa |
-| VBlank | O intervalo entre um quadro e outro, quando o vídeo não desenha | O intervalo entre dois atos da peça |
-| LCD | A tela de 160×144 pixels com 4 tons | O palco |
-| Joypad | Os 8 botões do console | O controle |
-| Serial | A porta do cabo link, que envia um byte bit a bit | Um telefone de lata entre dois consoles |
-| APU | O circuito de som, com 4 canais | Uma banda de quatro músicos |
-| ROM de teste | Um programa feito para verificar se o emulador acerta um comportamento | Uma prova com gabarito |
-| SDL2 | Biblioteca em C para abrir janela, desenhar e tocar som no PC | O palco e as caixas de som emprestados |
-| Cenário BDD | Um comportamento escrito em português (Dado, Quando, Então) que vira teste | Um exemplo de uso combinado antes de construir |
+| Termo                     | O que é                                                                                   | Comparação                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Núcleo SM83               | A parte do chip que executa o programa do jogo, uma instrução por vez                     | O cozinheiro que segue a receita linha por linha       |
+| Instrução                 | Um comando pequeno: somar, copiar um byte, pular para outra parte                         | Uma linha da receita                                   |
+| Opcode                    | O número que identifica cada instrução dentro da ROM                                      | O número da linha num cardápio                         |
+| Registrador               | Uma gaveta pequena dentro do núcleo que guarda um número                                  | O bloco de notas ao lado do fogão                      |
+| Flag                      | Um bit que lembra o resultado da última conta (deu zero? passou do limite?)               | Uma luz no painel do carro                             |
+| Pilha e SP                | Área da memória para guardar coisas temporárias; o SP marca onde ela está                 | Uma pilha de pratos e o dedo apontando o de cima       |
+| Disassembler              | Programa que traduz os números da ROM de volta em nomes de instruções                     | Transformar código de barras em nome do produto        |
+| Trace                     | Registro de cada instrução executada e do estado depois dela                              | A caixa-preta de um avião                              |
+| Endereço                  | O número de uma posição, de 0000 a FFFF                                                   | O número de uma casa na rua                            |
+| Barramento                | Os fios que levam o endereço e o byte entre as peças                                      | A rua por onde passa o carteiro                        |
+| Decodificador             | O circuito que olha o endereço e escolhe qual peça vai responder                          | O carteiro que lê o endereço e escolhe a casa          |
+| ROM                       | Memória só de leitura onde fica o jogo                                                    | Um livro impresso                                      |
+| RAM                       | Memória que pode ser lida e escrita, e apaga ao desligar                                  | Um quadro branco                                       |
+| WRAM                      | A RAM principal do jogo, 8 KiB, num chip da placa                                         | O quadro branco grande da sala                         |
+| HRAM                      | RAM pequena e rápida, 127 bytes, dentro do chip principal                                 | Um post-it colado no monitor                           |
+| Eco                       | Faixa de endereços que leva à mesma WRAM por outro caminho                                | Duas portas para o mesmo quarto                        |
+| Boot ROM                  | Programa de 256 bytes que roda ao ligar e depois some                                     | A tela de abertura antes do jogo                       |
+| Hexdump                   | Lista dos bytes de uma faixa, escritos em hexadecimal                                     | Uma foto da prateleira mostrando cada caixa            |
+| Interrupção               | Um aviso do hardware que faz o núcleo parar o que faz e atender                           | A campainha tocando no meio do jantar                  |
+| IE e IF                   | IE diz quais avisos estão permitidos; IF diz quais estão pedindo                          | Lista de quem pode tocar a campainha, e quem tocou     |
+| Vetor                     | O endereço fixo para onde o núcleo pula ao atender um aviso                               | O ramal para onde cada ligação é transferida           |
+| Timer, DIV e TIMA         | Contadores que andam sozinhos; o TIMA avisa quando chega ao fim                           | Um cronômetro de cozinha                               |
+| Ciclo (T-cycle e M-cycle) | A menor batida do relógio (T) e um grupo de 4 batidas (M), o tempo de um acesso à memória | Os segundos e os passos de uma marcha                  |
+| Cristal                   | A peça que gera o relógio de 4,194304 MHz para todo o console                             | O metrônomo da banda                                   |
+| Cartucho                  | A fita do jogo: ROM, às vezes RAM com bateria, e o MBC                                    | O disco do jogo                                        |
+| Banco                     | Um pedaço de 16 KiB da ROM; só dois aparecem por vez                                      | As páginas abertas de um livro grande                  |
+| MBC1                      | Chip do cartucho que troca qual banco está visível                                        | Quem vira a página do livro                            |
+| Cabeçalho                 | Os bytes no começo da ROM que dizem nome, tipo e tamanho do jogo                          | A ficha técnica na contracapa                          |
+| PPU                       | O circuito de vídeo que desenha a tela linha por linha                                    | O pintor que pinta uma faixa da parede por vez         |
+| VRAM                      | RAM do vídeo, onde ficam os desenhos e o mapa do fundo                                    | A caixa de tintas e moldes do pintor                   |
+| Tile                      | Um quadradinho de 8×8 pixels; a tela é montada com eles                                   | Um azulejo                                             |
+| Sprite e OAM              | Sprite é uma figura que se move (o Kirby); a OAM guarda posição e forma dos 40 sprites    | Os bonecos de um teatro e a lista de onde cada um está |
+| DMA                       | Cópia automática de 160 bytes para a OAM, sem o núcleo copiar um por um                   | Uma esteira em vez de carregar caixa por caixa         |
+| VBlank                    | O intervalo entre um quadro e outro, quando o vídeo não desenha                           | O intervalo entre dois atos da peça                    |
+| LCD                       | A tela de 160×144 pixels com 4 tons                                                       | O palco                                                |
+| Joypad                    | Os 8 botões do console                                                                    | O controle                                             |
+| Serial                    | A porta do cabo link, que envia um byte bit a bit                                         | Um telefone de lata entre dois consoles                |
+| APU                       | O circuito de som, com 4 canais                                                           | Uma banda de quatro músicos                            |
+| ROM de teste              | Um programa feito para verificar se o emulador acerta um comportamento                    | Uma prova com gabarito                                 |
+| SDL2                      | Biblioteca em C para abrir janela, desenhar e tocar som no PC                             | O palco e as caixas de som emprestados                 |
+| Cenário BDD               | Um comportamento escrito em português (Dado, Quando, Então) que vira teste                | Um exemplo de uso combinado antes de construir         |
 
 ## Inventário físico do DMG
 
 O Game Boy clássico tem 17 peças a emular: 12 dentro do chip DMG-CPU, 3 na placa e 2 no cartucho do Kirby's Dream Land. Cada linha é um módulo do emulador.
 
-| Peça | Onde fica | O que faz | Endereços | Módulo proposto | Equivalente no MAME |
-| --- | --- | --- | --- | --- | --- |
-| Núcleo SM83 | DMG-CPU | Executa instruções, guarda registradores, IME e IE | FFFF (IE) | `sm83.c` | `lr35902_cpu_device` |
-| Decodificador de endereços | DMG-CPU | Liga o pino de seleção do destino de cada acesso | todos | `bus.c` | `gameboy_map` em `gb.cpp` |
-| Boot ROM | DMG-CPU | 256 bytes que rodam ao ligar e somem após FF50 | 0000–00FF | `boot.c` | view `boot` + `boot_r` |
-| HRAM | DMG-CPU | 127 bytes de RAM rápida | FF80–FFFE | dentro de `dmg.c` | `.ram()` |
-| Controlador de interrupções | DMG-CPU | Registrador IF; junto com o IE escolhe a interrupção | FF0F | `interrupts.c` | `set_if` / `get_if` na CPU |
-| Timer e divisor | DMG-CPU | DIV, TIMA, TMA, TAC; pede a interrupção do timer | FF04–FF07 | `timer.c` | `gb_io_w` casos 0x04–0x07 |
-| Interface do joypad | DMG-CPU | Lê a matriz de 8 botões pelo registrador P1 | FF00 | `joypad.c` | `gb_io_w` caso 0x00 |
-| Porta serial | DMG-CPU | Envia e recebe um byte bit a bit (cabo link) | FF01–FF02 | `serial.c` | `gb_io_w` casos 0x01–0x02 |
-| PPU (vídeo) | DMG-CPU | Desenha 160×144 pixels em 4 tons, linha a linha | FF40–FF4B | `ppu.c` | `dmg_ppu_device` |
-| OAM | DMG-CPU | Atributos de 40 sprites | FE00–FE9F | dentro de `ppu.c` | `oam_r` / `oam_w` |
-| DMA da OAM | DMG-CPU | Copia 160 bytes para a OAM quando se escreve em FF46 | FF46 | dentro de `ppu.c` | `m_oam_dma_processing` |
-| APU (som) | DMG-CPU | 2 canais de onda quadrada, 1 de onda, 1 de ruído | FF10–FF3F | `apu.c` | `gameboy_sound_device` |
-| WRAM | Placa | SRAM de 8 KiB; também responde no eco | C000–DFFF, E000–FDFF | `wram` em `dmg.c` | `.ram()` + `mirror` |
-| VRAM | Placa | SRAM de 8 KiB no barramento de vídeo, acessada via PPU | 8000–9FFF | dentro de `ppu.c` | `vram_r` / `vram_w` |
-| Cristal e LCD | Placa | Relógio de 4,194304 MHz; tela que recebe os pixels | — | `main.c` (laço) + saída de vídeo | `screen_device` |
-| ROM do cartucho | Cartucho | 256 KiB em 16 bancos de 16 KiB | 0000–7FFF | `cart.c` | `cartslot` |
-| MBC1 | Cartucho | Troca o banco visível em 4000–7FFF por escritas na faixa da ROM | escritas em 0000–7FFF | `mbc1.c` | `mbc1_device` |
+| Peça                        | Onde fica | O que faz                                                       | Endereços             | Módulo proposto                  | Equivalente no MAME        |
+| --------------------------- | --------- | --------------------------------------------------------------- | --------------------- | -------------------------------- | -------------------------- |
+| Núcleo SM83                 | DMG-CPU   | Executa instruções, guarda registradores, IME e IE              | FFFF (IE)             | `sm83.c`                         | `lr35902_cpu_device`       |
+| Decodificador de endereços  | DMG-CPU   | Liga o pino de seleção do destino de cada acesso                | todos                 | `bus.c`                          | `gameboy_map` em `gb.cpp`  |
+| Boot ROM                    | DMG-CPU   | 256 bytes que rodam ao ligar e somem após FF50                  | 0000–00FF             | `boot.c`                         | view `boot` + `boot_r`     |
+| HRAM                        | DMG-CPU   | 127 bytes de RAM rápida                                         | FF80–FFFE             | dentro de `dmg.c`                | `.ram()`                   |
+| Controlador de interrupções | DMG-CPU   | Registrador IF; junto com o IE escolhe a interrupção            | FF0F                  | `interrupts.c`                   | `set_if` / `get_if` na CPU |
+| Timer e divisor             | DMG-CPU   | DIV, TIMA, TMA, TAC; pede a interrupção do timer                | FF04–FF07             | `timer.c`                        | `gb_io_w` casos 0x04–0x07  |
+| Interface do joypad         | DMG-CPU   | Lê a matriz de 8 botões pelo registrador P1                     | FF00                  | `joypad.c`                       | `gb_io_w` caso 0x00        |
+| Porta serial                | DMG-CPU   | Envia e recebe um byte bit a bit (cabo link)                    | FF01–FF02             | `serial.c`                       | `gb_io_w` casos 0x01–0x02  |
+| PPU (vídeo)                 | DMG-CPU   | Desenha 160×144 pixels em 4 tons, linha a linha                 | FF40–FF4B             | `ppu.c`                          | `dmg_ppu_device`           |
+| OAM                         | DMG-CPU   | Atributos de 40 sprites                                         | FE00–FE9F             | dentro de `ppu.c`                | `oam_r` / `oam_w`          |
+| DMA da OAM                  | DMG-CPU   | Copia 160 bytes para a OAM quando se escreve em FF46            | FF46                  | dentro de `ppu.c`                | `m_oam_dma_processing`     |
+| APU (som)                   | DMG-CPU   | 2 canais de onda quadrada, 1 de onda, 1 de ruído                | FF10–FF3F             | `apu.c`                          | `gameboy_sound_device`     |
+| WRAM                        | Placa     | SRAM de 8 KiB; também responde no eco                           | C000–DFFF, E000–FDFF  | `wram` em `dmg.c`                | `.ram()` + `mirror`        |
+| VRAM                        | Placa     | SRAM de 8 KiB no barramento de vídeo, acessada via PPU          | 8000–9FFF             | dentro de `ppu.c`                | `vram_r` / `vram_w`        |
+| Cristal e LCD               | Placa     | Relógio de 4,194304 MHz; tela que recebe os pixels              | —                     | `main.c` (laço) + saída de vídeo | `screen_device`            |
+| ROM do cartucho             | Cartucho  | 256 KiB em 16 bancos de 16 KiB                                  | 0000–7FFF             | `cart.c`                         | `cartslot`                 |
+| MBC1                        | Cartucho  | Troca o banco visível em 4000–7FFF por escritas na faixa da ROM | escritas em 0000–7FFF | `mbc1.c`                         | `mbc1_device`              |
 
 O cabeçalho da ROM do Kirby confirma o cartucho: tipo `0x01` (MBC1), tamanho `0x03` (256 KiB) e RAM `0x00` (nenhuma). Então RAM externa, bateria e relógio do cartucho ficam fora do primeiro jogo.
 
@@ -90,17 +90,17 @@ O cabeçalho da ROM do Kirby confirma o cartucho: tipo `0x01` (MBC1), tamanho `0
 
 Duas peças têm começo de código: os registradores do núcleo SM83 e um decodificador provisório que manda tudo para um array único de 64 KB.
 
-| Arquivo | O que tem | Peça física | Pendência |
-| --- | --- | --- | --- |
-| `registers.h` / `registers.c` | Struct `Registers`, pares AF/BC/DE/HL, máscaras de flags | Núcleo SM83 | Ordem dos parâmetros de `set_hl_register` (dívida 3) |
-| `memory.h` / `memory.c` | Struct `Memory` com array de 64 KB, `mem_read` e `mem_write` | Decodificador (provisório) | Renomear para o que é: `bus` ou decodificador |
-| `test_registers.c` | Testes dos pares de registradores | Núcleo SM83 | Retornar 1 quando falha (dívida 4) |
-| `test_memory.c` | Cerca de 12 cenários: limites, volta, sobrescrita, leitura repetida | Decodificador | Um cenário por função e contador de falhas |
-| `main.c` | Laço de ciclos e cópias das funções de registradores | Cristal (laço) | Usar `registers.h` em vez de copiar (dívida 2) |
-| `cpu.c` | Vazio | Núcleo SM83 | Vira `sm83.c` |
-| `Makefile` | Compila todo `test_*.c` com o módulo de mesmo nome | — | Ligar cada teste a vários módulos quando o push e o pop chegarem |
-| `STACK_POINTER.md` | Artigo: pilha em geral e no SM83, com cenários Gherkin | Núcleo SM83 | Virar testes de `push16` / `pop16` |
-| `DIVIDAS_TECNICAS.md` | Lista de dívidas técnicas | — | — |
+| Arquivo                       | O que tem                                                           | Peça física                | Pendência                                                        |
+| ----------------------------- | ------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| `registers.h` / `registers.c` | Struct `Registers`, pares AF/BC/DE/HL, máscaras de flags            | Núcleo SM83                | Ordem dos parâmetros de `set_hl_register` (dívida 3)             |
+| `memory.h` / `memory.c`       | Struct `Memory` com array de 64 KB, `mem_read` e `mem_write`        | Decodificador (provisório) | Renomear para o que é: `bus` ou decodificador                    |
+| `test_registers.c`            | Testes dos pares de registradores                                   | Núcleo SM83                | Retornar 1 quando falha (dívida 4)                               |
+| `test_memory.c`               | Cerca de 12 cenários: limites, volta, sobrescrita, leitura repetida | Decodificador              | Um cenário por função e contador de falhas                       |
+| `main.c`                      | Laço de ciclos e cópias das funções de registradores                | Cristal (laço)             | Usar `registers.h` em vez de copiar (dívida 2)                   |
+| `cpu.c`                       | Vazio                                                               | Núcleo SM83                | Vira `sm83.c`                                                    |
+| `Makefile`                    | Compila todo `test_*.c` com o módulo de mesmo nome                  | —                          | Ligar cada teste a vários módulos quando o push e o pop chegarem |
+| `STACK_POINTER.md`            | Artigo: pilha em geral e no SM83, com cenários Gherkin              | Núcleo SM83                | Virar testes de `push16` / `pop16`                               |
+| `DIVIDAS_TECNICAS.md`         | Lista de dívidas técnicas                                           | —                          | —                                                                |
 
 ## Fases por peça física
 
@@ -264,11 +264,11 @@ Pronto quando: o `dmg_sound` da Blargg passa e o Kirby toca a música.
 
 Todas as peças andam no mesmo cristal: 1 T-cycle = 1 dot do vídeo, e 4 T-cycles = 1 M-cycle, que é o tempo de um acesso ao barramento ([Pan Docs](https://gbdev.io/pandocs/Rendering.html)). Não é preciso sistema de eventos: cada peça avança pelo número de ciclos que a CPU gastou.
 
-| Etapa | Como o tempo anda | Quando adotar | Custo |
-| --- | --- | --- | --- |
-| 1. Por instrução | `cpu_step` devolve os ciclos; o laço chama `ppu_step` e `timer_step` com esse número | Fases 1 a 6 | Baixo; erra alguns ciclos dentro de uma instrução |
-| 2. Por acesso | Cada leitura ou escrita no barramento avança 4 T-cycles nas outras peças, como o `cycles_passed(4)` do MAME | Quando ROMs como `mem_timing` falharem | Médio; muda o núcleo, não as peças |
-| 3. Sincronia com o PC | O laço espera até completar cerca de 16,74 ms por quadro | Fase 5, quando houver tela | Baixo |
+| Etapa                 | Como o tempo anda                                                                                           | Quando adotar                          | Custo                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------- |
+| 1. Por instrução      | `cpu_step` devolve os ciclos; o laço chama `ppu_step` e `timer_step` com esse número                        | Fases 1 a 6                            | Baixo; erra alguns ciclos dentro de uma instrução |
+| 2. Por acesso         | Cada leitura ou escrita no barramento avança 4 T-cycles nas outras peças, como o `cycles_passed(4)` do MAME | Quando ROMs como `mem_timing` falharem | Médio; muda o núcleo, não as peças                |
+| 3. Sincronia com o PC | O laço espera até completar cerca de 16,74 ms por quadro                                                    | Fase 5, quando houver tela             | Baixo                                             |
 
 Na etapa 1, o laço fica assim:
 
@@ -285,15 +285,15 @@ while (rodando) {
 
 Cada fase fecha com uma ROM de teste pública, e o Kirby é o teste final. A coleção [c-sp/gameboy-test-roms](https://github.com/c-sp/gameboy-test-roms) reúne as suítes abaixo; para cada ROM é preciso saber o modelo de console que ela espera e como ela informa o resultado.
 
-| ROM ou suíte | Autor | O que verifica | Fase |
-| --- | --- | --- | --- |
-| `cpu_instrs` (ROMs individuais) | Blargg | Resultado e flags de cada grupo de instruções | 1 e 3 |
-| `instr_timing` | Blargg | Ciclos de cada instrução, medidos pelo timer | 3 |
-| `mem_timing` | Blargg | Em que ciclo cada acesso à memória acontece | Sincronização etapa 2 |
-| Mooneye Test Suite | Joonas Javanainen | Comportamentos finos de CPU, timer, interrupções e MBC1 | 3 e 4 |
-| `dmg-acid2` | Matt Currie | Fundo, janela, sprites e prioridades do PPU, comparando com uma imagem | 5 |
-| `dmg_sound` | Blargg | Canais e registradores da APU | 7 |
-| Kirby's Dream Land | — | Jogo real com MBC1, 256 KiB, sem RAM | 4 a 7 |
+| ROM ou suíte                    | Autor             | O que verifica                                                         | Fase                  |
+| ------------------------------- | ----------------- | ---------------------------------------------------------------------- | --------------------- |
+| `cpu_instrs` (ROMs individuais) | Blargg            | Resultado e flags de cada grupo de instruções                          | 1 e 3                 |
+| `instr_timing`                  | Blargg            | Ciclos de cada instrução, medidos pelo timer                           | 3                     |
+| `mem_timing`                    | Blargg            | Em que ciclo cada acesso à memória acontece                            | Sincronização etapa 2 |
+| Mooneye Test Suite              | Joonas Javanainen | Comportamentos finos de CPU, timer, interrupções e MBC1                | 3 e 4                 |
+| `dmg-acid2`                     | Matt Currie       | Fundo, janela, sprites e prioridades do PPU, comparando com uma imagem | 5                     |
+| `dmg_sound`                     | Blargg            | Canais e registradores da APU                                          | 7                     |
+| Kirby's Dream Land              | —                 | Jogo real com MBC1, 256 KiB, sem RAM                                   | 4 a 7                 |
 
 A coleção confere os testes da Blargg comparando a tela com capturas esperadas, depois de um tempo de execução definido ([como verificar](https://github.com/c-sp/gameboy-test-roms/blob/master/src/howto/blargg.md)). Antes de ter vídeo, a saída pela porta serial é o atalho usado na comunidade; vale confirmar no readme de cada ROM.
 

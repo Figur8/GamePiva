@@ -145,6 +145,22 @@ Para cada item: o que é, por que importa, como verificar.
 
 ---
 
+## 11. Estado pós-boot montado no `main`
+
+**Arquivo:** `main.c`
+
+**O que é:** como o emulador pula a boot ROM, o `main` coloca os registradores direto no estado em que ela deixaria o console: A=01, B=00, C=13, D=00, E=D8, H=01, L=4D, SP=FFFE, PC=0100 ([Pan Docs, Power Up Sequence](https://gbdev.io/pandocs/Power_Up_Sequence.html)). O F tem Z=1 e N=0; H e C ficam ligados se o checksum do cabeçalho (0x014D) for diferente de 0, e desligados se for 0. Por isso costuma dar 0xB0, mas não é fixo.
+
+**Por que importa:** isso não corresponde a nenhuma peça física. No hardware, o reset só põe o PC do núcleo em 0x0000, e o decodificador mostra a boot ROM nesse endereço até alguém escrever em FF50. O atalho finge que a boot ROM já rodou e mistura núcleo, decodificador e cartucho num lugar só.
+
+**Como verificar:** procure onde os valores pós-boot são escritos e veja que nenhum módulo de peça física é dono deles.
+
+**Quando resolver:** na fase 2, junto com a decisão sobre a boot ROM. Provavelmente vai pedir separar o conceito de *device* como o MAME faz: cada peça com seu próprio reset (`device_reset`), e o "ligar o console" chamando o reset de cada uma.
+
+**Conceito para estudar:** sequência de reset, boot ROM e o registrador FF50, e o ciclo de vida de um device no MAME.
+
+---
+
 ## Ordem sugerida
 
 1. Itens 1 e 3: macros e ordem de parâmetros (pequenos e concretos)

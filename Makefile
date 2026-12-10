@@ -11,15 +11,15 @@ TESTS = $(TEST_SRCS:.c=)
 MODULES = $(filter-out main.c $(TEST_SRCS),$(wildcard *.c))
 HEADERS = $(wildcard *.h)
 
-.PHONY: all build test run clean
+.PHONY: all build test run clean help
 .SUFFIXES:
 
-all: build
+all: help
 
 build: $(TARGET)
 
-$(TARGET): main.c
-	$(CC) $(CFLAGS) -o $@ main.c
+$(TARGET): main.c $(MODULES) $(HEADERS)
+	$(CC) $(CFLAGS) -o $@ main.c $(MODULES)
 
 # Cada teste é compilado junto com todos os módulos
 test_%: test_%.c $(MODULES) $(HEADERS)
@@ -39,3 +39,15 @@ run: $(TARGET)
 
 clean:
 	rm -f $(TARGET) $(TESTS)
+
+help:
+	@echo "Uso: make <alvo>"
+	@echo ""
+	@echo "  make build        compila o emulador ($(TARGET))"
+	@echo "  make run          compila e roda o emulador"
+	@echo "  make test         compila e roda todos os test_*.c; falha se algum falhar"
+	@echo "  make test_sm83    compila só esse teste (rode com ./test_sm83)"
+	@echo "  make clean        apaga o executável e os testes compilados"
+	@echo "  make help         mostra esta ajuda"
+	@echo ""
+	@echo "Testes encontrados: $(TESTS)"
