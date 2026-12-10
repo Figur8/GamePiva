@@ -17,7 +17,7 @@ A regra do projeto é uma só: **manda o quanto eu estou a fim de fazer algo e m
 Na prática, a parte que eu quero aprender, o emulador em si, eu escrevo à mão: escrever, errar e entender o erro é justamente o que me interessa. Fora isso, a IA entra no projeto de três jeitos:
 
 - **Como par de programação.** Eu escrevo o código, e ela faz o papel da pessoa sentada ao lado: tira dúvidas, revisa o que eu escrevi, aponta onde errei e explica conceitos quando eu travo.
-- **Como fazedora das coisas chatas.** O `Makefile` e os documentos de estudo em Markdown (como o `STACK_POINTER.md`, o `BITS_E_BYTES.md`, o `ENDIANNESS.md` e o `ROADMAP.md`) foram gerados com ajuda dela.
+- **Como fazedora das coisas chatas.** O `Makefile` e os documentos de estudo em Markdown (como o `livro/06_STACK_POINTER.md`, o `livro/01_BITS_E_BYTES.md`, o `livro/02_ENDIANNESS.md` e o `ROADMAP.md`) foram gerados com ajuda dela.
 - **No modo "só ver rolar".** Vai haver coisas vibecodadas: ferramentas em volta do emulador e refactorings que eu esteja sem saco de fazer e ache mais divertido assistir acontecendo.
 
 O que foi gerado foi gerado simplesmente porque, naquele momento, não tinha importância para mim: não era a parte que eu queria aprender. Com certeza vou curtir reescrever algumas dessas coisas com as minhas palavras no futuro, quando isso virar a parte divertida.
@@ -37,24 +37,32 @@ O plano completo, fase por fase, está no `ROADMAP.md`.
 
 ## Como compilar e testar
 
-Precisa de um compilador C (GCC ou Clang) e do `make`.
+Precisa de um compilador C (GCC ou Clang) e do `make`. Para o PDF do livro, também do `pandoc` e do `xelatex`.
 
 ```sh
-make          # compila o emulador
+make help     # lista os comandos disponíveis
+make build    # compila o emulador
+make run      # compila e roda o emulador
 make test     # compila e roda todos os testes (todo arquivo test_*.c)
+make pdf      # junta os capítulos da pasta livro/ num livro.pdf
 make clean    # apaga os arquivos gerados
 ```
 
 ## Documentos de estudo
 
-| Arquivo               | Assunto                                            |
-|-----------------------|----------------------------------------------------|
-| `ROADMAP.md`          | as peças físicas do Game Boy e as fases do projeto |
-| `STACK_POINTER.md`    | a pilha e o stack pointer, em geral e no SM83      |
-| `BITS_E_BYTES.md`     | hexadecimal e operações de bits                    |
-| `ENDIANNESS.md`       | big-endian e little-endian                         |
-| `DIVIDAS_TECNICAS.md` | o que eu sei que precisa melhorar                  |
-| `REFERENCES.md`       | onde estou estudando                               |
+Os capítulos do livro ficam na pasta `livro/`, numerados na ordem do livro. `make pdf` junta todos num `livro.pdf`.
+
+| Arquivo                      | Assunto                                                |
+| ---------------------------- | ------------------------------------------------------ |
+| `ROADMAP.md`                 | as peças físicas do Game Boy e as fases do projeto     |
+| `LIVRO_ROADMAP.md`           | o plano do livro: capítulos, padrão e ordem de escrita |
+| `livro/01_BITS_E_BYTES.md`   | hexadecimal e operações de bits                        |
+| `livro/02_ENDIANNESS.md`     | big-endian e little-endian                             |
+| `livro/04_CLOCK_E_CICLOS.md` | clock, T-cycles, M-cycles e o laço do emulador         |
+| `livro/05_REGISTRADORES.md`  | os registradores, em geral e no SM83                   |
+| `livro/06_STACK_POINTER.md`  | a pilha e o stack pointer, em geral e no SM83          |
+| `DIVIDAS_TECNICAS.md`        | o que eu sei que precisa melhorar                      |
+| `livro/99_REFERENCIAS.md`    | onde estou estudando                                   |
 
 ## Contribuições
 

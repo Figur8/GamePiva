@@ -99,7 +99,7 @@ Duas peças têm começo de código: os registradores do núcleo SM83 e um decod
 | `main.c`                      | Laço de ciclos e cópias das funções de registradores                | Cristal (laço)             | Usar `registers.h` em vez de copiar (dívida 2)                   |
 | `cpu.c`                       | Vazio                                                               | Núcleo SM83                | Vira `sm83.c`                                                    |
 | `Makefile`                    | Compila todo `test_*.c` com o módulo de mesmo nome                  | —                          | Ligar cada teste a vários módulos quando o push e o pop chegarem |
-| `STACK_POINTER.md`            | Artigo: pilha em geral e no SM83, com cenários Gherkin              | Núcleo SM83                | Virar testes de `push16` / `pop16`                               |
+| `livro/06_STACK_POINTER.md`   | Artigo: pilha em geral e no SM83, com cenários Gherkin              | Núcleo SM83                | Virar testes de `push16` / `pop16`                               |
 | `DIVIDAS_TECNICAS.md`         | Lista de dívidas técnicas                                           | —                          | —                                                                |
 
 ## Fases por peça física
@@ -138,7 +138,7 @@ Peças: núcleo SM83, decodificador provisório (array de 64 KB), porta serial m
 **Meta:** um disassembler que lista as instruções da ROM do Kirby com endereço e bytes, e um trace que mostra registradores e flags a cada instrução executada. A mesma tabela de opcodes que executa também dá nome a cada instrução.
 
 - Registradores e flags (já iniciado), com os valores pós-boot do DMG: A=01, F=B0, B=00, C=13, D=00, E=D8, H=01, L=4D, SP=FFFE, PC=0100 ([Pan Docs](https://gbdev.io/pandocs/Power_Up_Sequence.html)).
-- `push16` e `pop16`, a partir dos cenários do `STACK_POINTER.md`.
+- `push16` e `pop16`, a partir dos cenários do `livro/06_STACK_POINTER.md`.
 - Busca de instrução: cada byte lido avança o PC.
 - As 245 instruções principais e as 256 com prefixo CB, cada uma com sua contagem de ciclos.
 - IME, `EI` (liga só depois da instrução seguinte), `DI`, `HALT` e `STOP`.
@@ -320,4 +320,4 @@ Riscos:
 - [Pan Docs: Power Up Sequence](https://gbdev.io/pandocs/Power_Up_Sequence.html)
 - [c-sp/gameboy-test-roms](https://github.com/c-sp/gameboy-test-roms) e o [guia de verificação da Blargg](https://github.com/c-sp/gameboy-test-roms/blob/master/src/howto/blargg.md)
 - [MAME](https://github.com/mamedev/mame), commit 888b5d7: `src/devices/cpu/lr35902/lr35902.cpp`, `src/mame/nintendo/gb.cpp`, `src/devices/video/gb_lcd.cpp`, `src/devices/bus/gameboy/`
-- Guia "Do endereço ao chip" e artigo `STACK_POINTER.md` do projeto
+- Guia "Do endereço ao chip" e artigo `livro/06_STACK_POINTER.md` do projeto
