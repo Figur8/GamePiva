@@ -119,7 +119,90 @@ void test_stack_pointer_operations() {
 	
 }
 
+void test_FDE_cycle() {
+	printf("Fetch a byte in ROM\n");
+	Memory mem = {0};
+	Registers reg = {
+		.SP = 0xFFFE,
+		.PC = 0x0100,	
+		.A = 0x01,
+		.B = 0x00,
+		.C = 0x13,
+		.D = 0x00,
+		.E = 0xD8,
+		.F = 0xB0,
+		.H = 0x01,
+		.L = 0x4D
+	};
+	mem_write(&mem, 0x0100, 0x00);
+	mem_write(&mem, 0x0101, 0xC3);
+	mem_write(&mem, 0x0102, 0x50);
+	uint8_t memory_value = fetch(&mem, &reg);
+	uint8_t expected = 0x00;
+	if(memory_value == expected && reg.PC == 0x0101) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	printf("Fetch a sequence of bytes");
+	Memory mem2 = {0};
+	Registers reg2 = {
+		.SP = 0xFFFE,
+		.PC = 0x0100,	
+		.A = 0x01,
+		.B = 0x00,
+		.C = 0x13,
+		.D = 0x00,
+		.E = 0xD8,
+		.F = 0xB0,
+		.H = 0x01,
+		.L = 0x4D
+	};
+	mem_write(&mem2, 0x0100, 0x00);
+	mem_write(&mem2, 0x0101, 0xC3);
+	mem_write(&mem2, 0x0102, 0x50);
+	uint8_t memory_value2 = fetch(&mem2, &reg2);
+	uint8_t expected2 = 0x00;
+	if(memory_value2 == expected2 && reg2.PC == 0x0101) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	uint8_t memory_value3 = fetch(&mem2, &reg2);
+	uint8_t expected3 = 0xC3;
+	if(memory_value3 == expected3 && reg2.PC == 0x0102) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+		printf("Got value: %x, Expected value: %x", memory_value3, expected3);
+	}
+	printf("Decode a opcode with only one byte");
+	Memory mem3 = {0};
+	Registers reg3 = {
+		.SP = 0xFFFE,
+		.PC = 0x0100,	
+		.A = 0x01,
+		.B = 0x00,
+		.C = 0x13,
+		.D = 0x00,
+		.E = 0xD8,
+		.F = 0xB0,
+		.H = 0x01,
+		.L = 0x4D
+	};
+	mem_write(&mem3, 0x0100, 0x00);
+	uint8_t memory_value4 = fetch(&mem3, &reg3);
+	uint8_t expected4 = 0x00;
+	if(memory_value4 == expected4 && reg3.PC == 0x0101) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	decode(memory_value4);
+}
+
 int main(void) {
 	test_stack_pointer_operations();
+	test_FDE_cycle();
 	return 0;
 }

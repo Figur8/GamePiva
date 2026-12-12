@@ -1,8 +1,10 @@
 # Roadmap do livro
 
-O plano de um livro sobre como o Game Boy clássico funciona por dentro, escrito enquanto o GamePiva é construído. Cada capítulo nasce de uma peça que acabou de ser estudada e programada, e é escrito no mesmo padrão dos artigos que já estão no projeto (`livro/06_STACK_POINTER.md`, `livro/01_BITS_E_BYTES.md`, `livro/02_ENDIANNESS.md`).
+O plano de um livro sobre como o Game Boy clássico funciona por dentro, escrito enquanto o GamePiva é construído. Cada capítulo nasce de uma peça que acabou de ser estudada, e é escrito no mesmo padrão dos artigos que já estão no projeto (`livro/06_STACK_POINTER.md`, `livro/01_BITS_E_BYTES.md`, `livro/02_ENDIANNESS.md`).
 
-**Título provisório:** *Do bit ao Kirby: o Game Boy por dentro, peça por peça.*
+**Título:** *Emulação de Game Boy clássico, especificada por exemplificação.*
+
+**A abordagem:** o livro estuda a emulação a partir do comportamento. Cada peça do Game Boy é descrita pelo que ela faz e pode ser observado de fora, e esse comportamento é escrito como exemplos concretos (cenários BDD) antes de virar código. O título faz referência ao livro *Specification by Example*, de Gojko Adzic: especificação por exemplificação é a visão de BDD que guia o livro.
 
 **Para quem é:** alguém que sabe programar um pouco, mas não sabe C nem eletrônica, e quer entender como um console funciona construindo um emulador. É o leitor que o autor era no começo do projeto.
 
@@ -12,24 +14,29 @@ O plano de um livro sobre como o Game Boy clássico funciona por dentro, escrito
 
 Todo capítulo segue a mesma estrutura. Os artigos já escritos são o modelo.
 
-| Parte                 | O que tem                                                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Abertura              | Duas linhas dizendo o que é a Parte 1 e o que é a Parte 2, e a frase de controle: "se a Parte 1 citar X, está no lugar errado"              |
-| Parte 1: em geral     | O conceito em qualquer máquina, sem nenhum número do Game Boy; comparação com outras CPUs; riscos e confusões comuns; um resumo em diagrama |
-| Parte 2: no Game Boy  | Como o DMG faz; endereços, instruções e ciclos reais; uma tabela "o que muda em relação ao caso geral"; um resumo em diagrama               |
-| Como ficou no projeto | O código real do GamePiva, o que está certo, o que falta, e a dívida técnica ligada                                                         |
-| Cenários Gherkin      | Comportamentos em `# language: pt`, no padrão `[Ação ou condição] e deve [resultado]`, prontos para virar teste                             |
-| Referências           | Pan Docs primeiro, depois as outras fontes                                                                                                  |
+| Parte                | O que tem                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Abertura             | Duas linhas dizendo o que é a Parte 1 e o que é a Parte 2, e a frase de controle: "se a Parte 1 citar X, está no lugar errado"              |
+| Parte 1: em geral    | O conceito em qualquer máquina, sem nenhum número do Game Boy; comparação com outras CPUs; riscos e confusões comuns; um resumo em diagrama |
+| Parte 2: no Game Boy | Como o DMG faz; endereços, instruções e ciclos reais; uma tabela "o que muda em relação ao caso geral"; um resumo em diagrama               |
+| Cenários Gherkin     | Comportamentos em `# language: pt`, no padrão `[Ação ou condição] e deve [resultado]`, prontos para virar teste                             |
 
 ## Regras de escrita
 
-1. **Português simples.** Um termo técnico só aparece depois de explicado com uma comparação do dia a dia (a pilha de pratos, a bancada do cozinheiro, o metrônomo).
-2. **Geral antes do específico.** O leitor entende a ideia antes de ver o endereço.
-3. **Desenhos em texto.** Diagramas ASCII, que funcionam no terminal, no nvim e no GitHub.
-4. **Tabelas alinhadas no texto puro**, para serem legíveis sem renderizar.
-5. **Valores concretos.** Nada de "um valor qualquer": sempre `0x1234`, com os dois bytes diferentes.
-6. **Código real.** O capítulo mostra o código como ele está no projeto, inclusive os erros e o que ainda falta.
-7. **Fatos com fonte.** Todo número do hardware aponta para o Pan Docs ou para uma ROM de teste.
+1. **Comportamento primeiro.** O capítulo explica o que a peça faz e mostra isso em exemplos práticos que viram cenários. Não lista tudo o que existe: tabelas completas (todos os opcodes, todos os registradores de hardware) ficam no `90_NOMENCLATURA.md` ou nas referências.
+2. **Um assunto por vez.** O conceito, depois como ele aparece no Game Boy, depois os cenários. Detalhes de outra peça ou de outra fase não entram só porque apareceram no exemplo.
+3. **Sempre o porquê.** Toda afirmação de "é assim" vem com o motivo de ser assim. Se algo parece contraintuitivo, o texto diz isso e explica antes de seguir.
+4. **Um nome por coisa.** Depois que um termo foi apresentado, o livro usa sempre esse termo. A comparação do dia a dia (a caixinha, a pilha de pratos) serve só para apresentar a ideia; dali em diante vale o nome técnico (endereço, pilha).
+5. **Português simples.** Um termo técnico só aparece depois de explicado com uma comparação do dia a dia (a pilha de pratos, a bancada do cozinheiro, o metrônomo).
+6. **Geral antes do específico.** O leitor entende a ideia antes de ver o endereço.
+7. **Desenhos em texto.** Diagramas ASCII, que funcionam no terminal, no nvim e no GitHub.
+8. **Tabelas alinhadas no texto puro**, para serem legíveis sem renderizar.
+9. **Valores concretos.** Nada de "um valor qualquer": sempre `0x1234`, com os dois bytes diferentes.
+10. **Sem implementação.** O livro não mostra como implementar nem o código do projeto. Cada capítulo é explicação geral, funcionamento no Game Boy clássico e cenários. Para explicar como algo funciona, no máximo um diagrama. Também não usa linguagem de programação como exemplo: nada de "em C funciona assim". As operações de bits aparecem como operações (`>>`, `&`, `|`), não como código.
+11. **Fatos com fonte.** Todo número do hardware vem do Pan Docs ou de uma ROM de teste. As fontes ficam todas juntas no fim do livro (`99_REFERENCIAS.md`), nunca dentro dos capítulos.
+12. **Citar capítulos pelo nome.** Dentro do livro, um capítulo é citado pelo título e, se preciso, pela seção: "seção 3 do capítulo *Nomenclatura*", nunca pelo nome do arquivo (`90_NOMENCLATURA.md`). O leitor do PDF não vê arquivos.
+13. **Diagramas cabem na página.** Nenhuma linha de diagrama passa de 88 caracteres; acima disso o PDF quebra a linha e o desenho se desfaz. Os cenários Gherkin podem passar, porque o PDF quebra a linha deles e continua legível.
+14. **Diagrama no lugar certo.** Um diagrama que vale para qualquer CPU fica na Parte 1. Na Parte 2 entra só o que é do Game Boy, como os T-cycles de cada etapa.
 
 ---
 
@@ -50,16 +57,16 @@ A coluna "Fase" liga o capítulo à fase do `ROADMAP.md` em que a peça é progr
 
 ### Parte II — O núcleo SM83
 
-| Nº  | Capítulo                                     | Arquivo                     | Fase | Status     |
-| --- | -------------------------------------------- | --------------------------- | ---- | ---------- |
-| 5   | Registradores                                | `livro/05_REGISTRADORES.md` | 1    | escrito    |
-| 6   | A pilha e o stack pointer                    | `livro/06_STACK_POINTER.md` | 1    | escrito    |
-| 7   | Buscar, decodificar, executar                | —                           | 1    | a escrever |
-| 8   | Instruções de carga (LD)                     | —                           | 1    | a escrever |
-| 9   | Contas e flags (ALU, meio-transporte)        | —                           | 1    | a escrever |
-| 10  | Saltos, CALL e RET                           | —                           | 1    | a escrever |
-| 11  | O prefixo CB: bits, rotações e deslocamentos | —                           | 1    | a escrever |
-| 12  | Disassembler e trace                         | —                           | 1    | a escrever |
+| Nº  | Capítulo                                     | Arquivo                                   | Fase | Status     |
+| --- | -------------------------------------------- | ----------------------------------------- | ---- | ---------- |
+| 5   | Registradores                                | `livro/05_REGISTRADORES.md`               | 1    | escrito    |
+| 6   | A pilha e o stack pointer                    | `livro/06_STACK_POINTER.md`               | 1    | escrito    |
+| 7   | Buscar, decodificar, executar                | `livro/07_BUSCAR_DECODIFICAR_EXECUTAR.md` | 1    | escrito    |
+| 8   | Instruções de carga (LD)                     | —                                         | 1    | a escrever |
+| 9   | Contas e flags (ALU, meio-transporte)        | —                                         | 1    | a escrever |
+| 10  | Saltos, CALL e RET                           | —                                         | 1    | a escrever |
+| 11  | O prefixo CB: bits, rotações e deslocamentos | —                                         | 1    | a escrever |
+| 12  | Disassembler e trace                         | —                                         | 1    | a escrever |
 
 ### Parte III — Barramento e memória
 
@@ -92,11 +99,12 @@ A coluna "Fase" liga o capítulo à fase do `ROADMAP.md` em que a peça é progr
 
 ### Fim do livro
 
-| Nº  | Capítulo    | Arquivo                   | Fase  | Status  |
-| --- | ----------- | ------------------------- | ----- | ------- |
-| 99  | Referências | `livro/99_REFERENCIAS.md` | todas | escrito |
-
-O 99 garante que as referências fiquem sempre no fim do PDF, depois de qualquer capítulo novo. Toda fonte nova citada num capítulo entra também nele.
+| Nº  | Capítulo          | Arquivo                         | Fase  | Status  |
+| --- | ----------------- | ------------------------------- | ----- | ------- |
+| 90  | Nomenclatura      | `livro/90_NOMENCLATURA.md`      | todas | escrito |
+| 91  | Tabela de opcodes | `livro/91_TABELA_DE_OPCODES.md` | todas | escrito |
+| 99  |                   |                                 |       |         |
+O 90 é o capítulo de consulta com os nomes e as notações dos manuais (opcode, operando, `n8`, `a16`, `r8`, `cc`...). O 91 é a tabela completa dos opcodes, com o tamanho e os T-cycles de cada um, e a tabela do prefixo CB. O 99 garante que as referências fiquem sempre no fim do PDF, depois de qualquer capítulo novo. Toda fonte nova citada num capítulo entra também nele.
 
 ---
 
@@ -106,11 +114,10 @@ O 99 garante que as referências fiquem sempre no fim do PDF, depois de qualquer
 
 ## Ordem de escrita
 
-O livro é escrito na ordem em que o emulador é construído, não na ordem dos capítulos. Um capítulo da Parte II só é escrito depois que a peça passou nos testes, para que a seção "Como ficou no projeto" mostre código que funciona.
+O livro é escrito na ordem em que o emulador é construído, não na ordem dos capítulos. Um capítulo só é escrito depois que a peça foi estudada e os cenários dela fazem sentido.
 
 ```
-   agora ──> 7 (buscar, decodificar, executar) junto com o cpu_step
-         ──> 8, 9, 10, 11 conforme os opcodes forem implementados
+   agora ──> 8, 9, 10, 11 conforme os opcodes forem implementados
          ──> 12 quando o disassembler sair (meta da fase 1)
          ──> 3 revisado para o padrão (sai do rascunho)
          ──> Parte III, seguindo as fases 2 a 4
@@ -120,10 +127,7 @@ O livro é escrito na ordem em que o emulador é construído, não na ordem dos 
 
 ## Revisões pendentes nos capítulos escritos
 
-- **Capítulo 1 (`livro/01_BITS_E_BYTES.md`):** quando a dívida 1 (`;` nos `#define`) for corrigida, tirar o aviso "hoje isso não compila" da seção 10.
-- **Capítulo 4 (`livro/04_CLOCK_E_CICLOS.md`):** reescrever a seção "Como ficou no projeto" quando o `cpu_step` substituir o laço com busy-wait.
-- **Capítulo 5 (`livro/05_REGISTRADORES.md`):** atualizar a seção 15.2 quando a máscara do F entrar no `set_af_register` e os testes de BC, DE e HL existirem.
-- **Capítulo 6 (`livro/06_STACK_POINTER.md`):** ganhar uma seção "Como ficou no projeto" com o `stack_push`, o `stack_pop` e o tipo `PairSetter` (hoje o código aparece só na seção 11.1 do `livro/01_BITS_E_BYTES.md`), e um cenário de `POP AF` usando o `set_af_register` com a máscara.
+- **Capítulo 6 (`livro/06_STACK_POINTER.md`):** um cenário de `POP AF` mostrando os 4 bits baixos do F descartados quando o byte vem da pilha.
 
 ## Decisões em aberto
 

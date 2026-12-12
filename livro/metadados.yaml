@@ -1,0 +1,21 @@
+# Dados do livro usados pelo `make pdf`.
+# Para mudar título, fontes ou margens, edite aqui; o Makefile não precisa mudar.
+title: "Emulação de Game Boy clássico, especificada por exemplificação"
+lang: pt-BR
+toc: true
+toc-depth: 2
+fontsize: 11pt
+geometry: margin=2.5cm
+mainfont: DejaVu Serif
+monofont: DejaVu Sans Mono
+monofontoptions: Scale=0.8
+classoption: titlepage
+# linhas longas de código quebram em vez de sair da página;
+# linhas longas de código quebram em vez de sair da página;
+# o sumário termina numa página só dele
+header-includes: |
+  \usepackage{fvextra}
+  \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines}
+  \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines}
+  \let\sumarioOriginal\tableofcontents
+  \renewcommand{\tableofcontents}{\sumarioOriginal\clearpage}

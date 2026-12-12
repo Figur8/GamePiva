@@ -20,3 +20,10 @@ void stack_pop(uint16_t* stack_pointer,
 	*stack_pointer = *stack_pointer + 2;
 	set_pair(reg, high, low);
 };
+
+uint8_t fetch(Memory* mem, Registers* reg) {
+	uint8_t value = mem->data[reg->PC];
+	reg->PC = reg->PC + 1;
+		
+	return value;
+};

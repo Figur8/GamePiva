@@ -1,11 +1,11 @@
 # Bits, bytes e operações de bits
 
-Este documento está dividido em duas partes, no mesmo formato do `06_STACK_POINTER.md`:
+Este capítulo está dividido em duas partes, no mesmo formato do capítulo *Stack Pointer (SP)*:
 
 - **Parte 1: o conceito geral.** Bits, bytes, hexadecimal e as seis operações de bits, cada uma com o motivo de existir e exemplos de uso em BDD. Nesta parte não aparece nenhum endereço nem registrador do Game Boy.
-- **Parte 2: no Game Boy clássico.** As operações de bits que já apareceram no projeto, as flags do registrador F e como separar e juntar os dois bytes de uma word.
+- **Parte 2: no Game Boy clássico.** As flags do registrador F e como separar e juntar os dois bytes de uma word.
 
-A ordem dos bytes na memória (big-endian e little-endian) tem um documento próprio: `02_ENDIANNESS.md`.
+A ordem dos bytes na memória (big-endian e little-endian) tem um capítulo próprio: *Big-endian e little-endian*.
 
 Se um trecho da Parte 1 citar `0xFFFE`, `AF` ou `.gb`, ele está no lugar errado.
 
@@ -17,14 +17,14 @@ Se um trecho da Parte 1 citar `0xFFFE`, `AF` ou `.gb`, ele está no lugar errado
 
 Um **bit** é a menor informação que existe: 0 ou 1, desligado ou ligado. Os outros tamanhos são grupos de bits:
 
-| Nome   | Bits | Valores possíveis | Tipo em C  |
-|--------|------|-------------------|------------|
-| bit    | 1    | 0 ou 1            | —          |
-| nibble | 4    | 0 a 15            | —          |
-| byte   | 8    | 0 a 255           | `uint8_t`  |
-| word   | 16   | 0 a 65.535        | `uint16_t` |
+| Nome   | Bits | Valores possíveis |
+| ------ | ---- | ----------------- |
+| bit    | 1    | 0 ou 1            |
+| nibble | 4    | 0 a 15            |
+| byte   | 8    | 0 a 255           |
+| word   | 16   | 0 a 65.535        |
 
-"Word" muda de significado conforme a máquina: em CPUs de 32 bits costuma ser 32 bits. Neste documento, word sempre quer dizer 16 bits.
+"Word" muda de significado conforme a máquina: em CPUs de 32 bits costuma ser 32 bits. Neste livro, word sempre quer dizer 16 bits.
 
 Os bits são numerados da direita para a esquerda, começando em 0. O bit 0 é o **menos significativo** (vale 1) e, num byte, o bit 7 é o **mais significativo** (vale 128):
 
@@ -40,7 +40,7 @@ valor: 128  64  32  16   8   4   2   1
 Em binário, um byte ocupa 8 dígitos (`10110000`), difícil de ler e fácil de errar. Em decimal (`176`), não dá para ver quais bits estão ligados sem fazer conta. O **hexadecimal** (base 16) resolve os dois problemas: **cada dígito hexadecimal corresponde a exatamente 4 bits**.
 
 | Hex | Binário | Decimal | Hex | Binário | Decimal |
-|-----|---------|---------|-----|---------|---------|
+| --- | ------- | ------- | --- | ------- | ------- |
 | 0   | 0000    | 0       | 8   | 1000    | 8       |
 | 1   | 0001    | 1       | 9   | 1001    | 9       |
 | 2   | 0010    | 2       | A   | 1010    | 10      |
@@ -65,7 +65,7 @@ Consequências práticas:
 - **Máscaras ficam legíveis.** `0xF0` é "os 4 bits de cima", `0x0F` é "os 4 de baixo", `0xFF` é "o byte inteiro". Em decimal, seriam 240, 15 e 255, que não dizem nada.
 - **Os dois bytes de uma word aparecem separados no texto.** Em `0x12B0`, o byte alto é `12` e o baixo é `B0`. Em decimal (4784), não dá para ver isso.
 
-Em C, um número hexadecimal começa com `0x`. O `0b` para binário (`0b10110000`) só entrou oficialmente no C23; no `-std=c11`, o GCC aceita como extensão.
+Neste livro, um número hexadecimal começa com `0x` e um binário com `0b` (`0b10110000`).
 
 ## 3. Números negativos: complemento de dois
 
@@ -81,14 +81,12 @@ Bits não têm sinal. Um número é negativo ou positivo conforme a forma como o
 
 O `-1` é o número que, somado com 1, dá 0: `1111 + 0001 = 1 0000`, e o bit que não cabe é descartado. Por isso, em 16 bits, `-1` tem os mesmos bits de `0xFFFF`, e `-2` tem os de `0xFFFE`.
 
-Em C, converter um negativo para um tipo sem sinal mantém esses bits (o padrão descreve isso como "somar 65.536 até caber"). É o que faz `uint16_t x = -1;` valer `0xFFFF`.
-
 ## 4. Por que operar em bits
 
 Um byte não precisa guardar um número só. Muitas vezes ele guarda **várias informações pequenas lado a lado**: oito interruptores de liga e desliga, ou dois pedaços de 4 bits, ou as partes de uma cor. As operações de bits são as ferramentas para mexer em **um pedaço sem estragar os outros**:
 
 | Quero...                                     | Operação           | Imagem                     |
-|----------------------------------------------|--------------------|----------------------------|
+| -------------------------------------------- | ------------------ | -------------------------- |
 | saber se um interruptor está ligado          | `&` (E)            | olhar por um furo no papel |
 | ficar só com um pedaço                       | `&` (E)            | peneira                    |
 | ligar um interruptor sem mexer nos outros    | `\|` (OU)          | acender uma luz a mais     |
@@ -232,7 +230,7 @@ Cenário: Montar uma cor a partir das partes e deve encaixar cada uma na sua pos
 
 ### 5.6 `>>` (deslocar para a direita): trazer para baixo
 
-**O que faz:** anda com todos os bits n casas para a direita. Os bits que saem pela direita somem, e entram zeros pela esquerda (em tipos sem sinal).
+**O que faz:** anda com todos os bits n casas para a direita. Os bits que saem pela direita somem, e entram zeros pela esquerda.
 
 ```
  0000 0111   (7)
@@ -257,23 +255,17 @@ Cenário: Deslocar um valor ímpar uma casa para a direita e deve dividir por do
 
 ### 5.7 Resumo das receitas
 
-| Para                   | Escreva           | Exemplo                            |
-|------------------------|-------------------|------------------------------------|
-| testar o bit           | `(x & m) != 0`    | `5 & 4` → 4, pode ler              |
-| ligar o bit            | `x \|= m;`        | `4 \| 1` → 5                       |
-| desligar o bit         | `x &= ~m;`        | `7 & ~2` → 5                       |
-| inverter o bit         | `x ^= m;`         | `5 ^ 1` → 4                        |
-| máscara do bit n       | `m = 1 << n`      | `1 << 2` → 4                       |
-| pegar o pedaço de cima | `(x >> n) & 0xFF` | `(0x3366CC >> 16) & 0xFF` → `0x33` |
-| juntar pedaços         | `(a << n) \| b`   | `(0x33 << 8) \| 0x66` → `0x3366`   |
+| Para                   | Operação                             | Exemplo                            |
+| ---------------------- | ------------------------------------ | ---------------------------------- |
+| testar o bit           | x `&` m, e ver se deu diferente de 0 | `5 & 4` = 4, pode ler              |
+| ligar o bit            | x `\|` m                             | `4 \| 1` = 5                       |
+| desligar o bit         | x `&` (`~`m)                         | `7 & ~2` = 5                       |
+| inverter o bit         | x `^` m                              | `5 ^ 1` = 4                        |
+| máscara do bit n       | 1 `<<` n                             | `1 << 2` = 4                       |
+| pegar o pedaço de cima | (x `>>` n) `&` `0xFF`                | `(0x3366CC >> 16) & 0xFF` = `0x33` |
+| juntar pedaços         | (a `<<` n) `\|` b                    | `(0x33 << 8) \| 0x66` = `0x3366`   |
 
-## 6. Três armadilhas do C
-
-1. **Contas são feitas em `int`.** Antes de qualquer operação, um `uint8_t` ou `uint16_t` é promovido para `int` (32 bits). Por isso `a << 8` com `a` sendo `uint8_t` não perde bits: o resultado já é `int`. O corte só acontece quando o resultado é guardado num tipo menor.
-2. **O `~` também vira `int`.** Com `b = 0x80` (`uint8_t`), o `~b` vale `0xFFFFFF7F`, não `0x7F`. Num `x &= ~b`, isso não atrapalha, porque o resultado volta para o tamanho de `x`. Mas numa comparação, como `~b == 0x7F`, dá falso. Para comparar, converta: `(uint8_t)~b`.
-3. **Use tipos sem sinal para bits.** Deslocar à direita um número negativo com sinal depende do compilador. Com `uint8_t`, `uint16_t` e `uint32_t`, o comportamento é sempre o mesmo.
-
-## 7. Resumo da Parte 1
+## 6. Resumo da Parte 1
 
 ```
 &   peneira: testa e recorta               |   acende sem apagar, junta
@@ -287,34 +279,20 @@ separar:  alto = word >> 8, baixo = word & 0xFF
 
 # PARTE 2: no Game Boy clássico (SM83)
 
-## 8. Por que bits importam tanto no Game Boy
+## 7. Por que bits importam tanto no Game Boy
 
 O SM83 é uma CPU de 8 bits que endereça 16 bits:
 
-| Parte                    | Tamanho | No código               |
-|--------------------------|---------|-------------------------|
-| Registradores A, F, B... | 8 bits  | `uint8_t`               |
-| Cada caixinha da memória | 8 bits  | `uint8_t data[0x10000]` |
-| Endereços, PC e SP       | 16 bits | `uint16_t`              |
-| Pares AF, BC, DE, HL     | 16 bits | montados de dois de 8   |
+| Parte                    | Tamanho                        |
+| ------------------------ | ------------------------------ |
+| Registradores A, F, B... | 8 bits                         |
+| Cada endereço da memória | 8 bits                         |
+| Endereços, PC e SP       | 16 bits                        |
+| Pares AF, BC, DE, HL     | 16 bits, montados de dois de 8 |
 
 Toda vez que um valor de 16 bits encontra uma peça de 8 bits, ele precisa ser **separado** em dois bytes ou **montado** a partir de dois. Isso acontece no PUSH, no POP, no CALL, no RET e na leitura de qualquer instrução com um endereço embutido. Além disso, o registrador F é um byte de interruptores (as flags), e o jogo liga, desliga e testa cada um.
 
-## 9. Operações de bits que já apareceram no projeto
-
-| Onde                       | Operação                            | O que faz                    |
-|----------------------------|-------------------------------------|------------------------------|
-| `get_xx_register`          | `((uint16_t)reg->A << 8) \| reg->F` | junta dois registradores     |
-| Pilha, no `stack_push`     | `valor >> 8` e `(uint8_t)valor`     | separa o par em dois bytes   |
-| `POP AF` (a fazer)         | `baixo & 0xF0`                      | zera os bits que não existem |
-| Flags em `registers.h`     | `FLAG_Z (1 << 7)` … `(1 << 4)`      | uma máscara por flag         |
-| Decodificador de endereços | `addr >> 13` (bits A15–A13)         | acha a região do endereço    |
-| Tabela do MAME             | `addr >> 14` e `addr & 0x3FFF`      | bloco de 16 KiB e posição    |
-| Endereço `-1`              | `uint16_t x = -1;` → `0xFFFF`       | complemento de dois          |
-
-Sobre o cast em `get_af_register`: pela armadilha 1, o `reg->A << 8` já seria calculado em `int` e não perderia bits. O `(uint16_t)` não é obrigatório, mas deixa claro que a intenção é montar um valor de 16 bits.
-
-## 10. As flags do registrador F
+## 8. As flags do registrador F
 
 O F não guarda um número: cada bit é um interruptor independente. Só os 4 bits de cima existem:
 
@@ -324,28 +302,24 @@ bit:   7   6   5   4   3   2   1   0
 ```
 
 | Flag                | Bit | Máscara | Ligada quando                        |
-|---------------------|-----|---------|--------------------------------------|
+| ------------------- | --- | ------- | ------------------------------------ |
 | Z (zero)            | 7   | `0x80`  | o resultado da conta deu zero        |
 | N (subtração)       | 6   | `0x40`  | a última conta foi uma subtração     |
 | H (meio-transporte) | 5   | `0x20`  | houve "vai um" do bit 3 para o bit 4 |
 | C (transporte)      | 4   | `0x10`  | houve "vai um" para fora do byte     |
 
-São exatamente as receitas da seção 5.7:
+São exatamente as receitas da seção 5.7, usando a máscara de cada flag:
 
-```c
-reg.F |= FLAG_Z;               // liga a flag Z
-reg.F &= ~FLAG_N;              // desliga a flag N
-if (reg.F & FLAG_C) { ... }    // testa a flag C
-reg.F &= 0xF0;                 // garante os 4 bits baixos em zero
-```
-
-**Atenção: hoje isso não compila.** Os `#define` do `registers.h` terminam com `;` (dívida 1). O pré-processador copia o `;` junto, e `if (reg.F & FLAG_C)` vira `if (reg.F & (1 << 4);)`, que é erro de sintaxe. Tire o `;` dos quatro `#define`.
+- **ligar** uma flag: F OU a máscara (`F | 0x80` liga o Z);
+- **desligar**: F E o inverso da máscara (`F & ~0x40` desliga o N);
+- **testar**: F E a máscara, e ver se sobrou algo diferente de zero (`F & 0x10` testa o C);
+- **garantir os 4 bits baixos em zero**: F E `0xF0`.
 
 **Um truque que os jogos usam com o `^`:** a instrução `XOR A` combina o A com ele mesmo e deixa o A em zero (seção 5.4). Ela ocupa 1 byte, enquanto `LD A, 0` ocupa 2, por isso aparece muito em código de Game Boy.
 
-## 11. Separar os dois bytes de uma word
+## 9. Separar os dois bytes de uma word
 
-É o que o `stack_push` precisa: receber o AF (16 bits) e gravar o A e o F (8 bits cada).
+É o que o PUSH faz: recebe um par de 16 bits, como o AF, e grava na memória um byte de cada vez, o A e o F.
 
 ```
 word = 0xAFDE                 1010 1111 | 1101 1110
@@ -355,82 +329,46 @@ alto  = word >> 8             0000 0000   1010 1111   = 0xAF
 baixo = word & 0xFF           0000 0000   1101 1110   = 0xDE
 ```
 
-Em C, guardando em `uint8_t`:
-
-```c
-uint8_t alto  = (uint8_t)(word >> 8);
-uint8_t baixo = (uint8_t)(word & 0xFF);
-```
-
 - **Por que `>> 8`:** o byte alto está nas casas de cima e precisa descer para poder ser lido (seção 5.6). Os 8 bits de baixo caem para fora e somem.
 - **Por que `& 0xFF`:** a máscara recorta a metade de baixo e zera a de cima (seção 5.1).
-- **Por que o `(uint8_t)`:** o resultado das contas é `int` (armadilha 1). Guardar num `uint8_t` mantém só os 8 bits da direita; o cast só deixa a intenção explícita.
 
-O caminho de volta, no POP, junta com `(alto << 8) | baixo`. Em que endereço cada byte vai parar na memória é assunto de endianness: veja o `02_ENDIANNESS.md`.
+O caminho de volta, no POP, junta com `(alto << 8) | baixo`. Em que endereço cada byte vai parar na memória é assunto de endianness: veja o capítulo *Big-endian e little-endian*.
 
-**Onde colocar essas funções.** Separar e juntar bytes não é uma peça física do Game Boy: é uma ferramenta usada por várias peças (núcleo, pilha, decodificação de instruções). Duas opções coerentes com o resto do projeto:
-
-- funções pequenas num módulo próprio, como `bits.h` / `bits.c` (`word_high_byte`, `word_low_byte`, `make_word`), com o seu próprio `test_bits.c`;
-- ou expressões diretas no `sm83_stack.c`, se elas só aparecerem ali.
-
-A primeira opção compensa quando o mesmo código aparecer em mais de um lugar: ele vai aparecer no pop, no CALL, no RET e na leitura de endereços das instruções.
-
-### 11.1 Como ficou no projeto
-
-O `stack_push` do `sm83.c` passou nos dois cenários do `test_sm83.c` (empilhar o AF, e empilhar o AF seguido do BC) com estas três linhas:
-
-```c
-mem->data[*stack_pointer - 1] = (uint8_t)(couple_value >> 8);  // byte alto em SP-1
-mem->data[*stack_pointer - 2] = (uint8_t)couple_value;         // byte baixo em SP-2
-*stack_pointer = *stack_pointer - 2;                           // o SP desce 2
-```
-
-O byte baixo usa só o corte para 8 bits, sem o `& 0xFF`. As duas formas dão o mesmo resultado (pergunta 2 abaixo).
+### 9.1 Exemplo: empilhar dois pares
 
 Depois de empilhar o AF (`A = 0xDE`, `F = 0xF0`) e o BC (`B = 0xEF`, `C = 0x23`), com o SP começando em `0xFFFE`:
 
 | Endereço | Posição a partir do SP final | Byte      | Vem de                 |
-|----------|------------------------------|-----------|------------------------|
+| -------- | ---------------------------- | --------- | ---------------------- |
 | `0xFFFE` | —                            | não usado | borda inicial da pilha |
 | `0xFFFD` | SP + 3                       | `0xDE`    | A (alto do AF)         |
 | `0xFFFC` | SP + 2                       | `0xF0`    | F (baixo do AF)        |
 | `0xFFFB` | SP + 1                       | `0xEF`    | B (alto do BC)         |
 | `0xFFFA` | SP                           | `0x23`    | C (baixo do BC)        |
 
-### 11.2 Dúvidas que apareceram no caminho
+### 9.2 Dúvidas comuns
 
-**1. No AF, quem fica à esquerda?** O A. O nome do par mostra a ordem: a primeira letra é a parte alta (A de AF, B de BC, D de DE, H de HL). É o que o `get_af_register` monta com `(A << 8) | F`.
+**1. No AF, quem fica à esquerda?** O A. O nome do par mostra a ordem: a primeira letra é a parte alta (A de AF, B de BC, D de DE, H de HL). Juntar o par é `(A << 8) | F`.
 
-**2. Por que não usar só `(uint8_t)couple_value` para o primeiro byte?** Porque o corte para 8 bits sempre fica com os 8 bits **da direita**, e o primeiro byte está na esquerda. `(uint8_t)couple_value` dá o byte baixo (o F). Para o primeiro byte, o `>> 8` precisa antes trazê-lo para a direita:
+**2. E se eu zerar o segundo byte com `& 0xFF00`?** O resultado é `0xAF00`: o primeiro byte fica isolado, mas continua em cima, valendo 44.800 e não `0xAF`. Ainda falta o `>> 8` para trazê-lo para baixo. Como o `>> 8` já descarta os 8 bits de baixo, a máscara antes dele não muda nada: `w >> 8` sozinho basta.
 
-```
-couple_value = 0xAFDE         1010 1111 | 1101 1110
-(uint8_t)couple_value         fica a direita        = 0xDE  (segundo byte)
-couple_value >> 8             0000 0000 | 1010 1111
-(uint8_t)(couple_value >> 8)  fica a direita        = 0xAF  (primeiro byte)
-```
+**3. Se o A é gravado primeiro, por que ele fica no endereço maior?** Porque a pilha desce: o primeiro byte gravado cai em `SP - 1` e o segundo em `SP - 2`. É a diferença entre a ordem no tempo e a ordem nos endereços, explicada no capítulo *Big-endian e little-endian*.
 
-**3. E se eu zerar o segundo byte com `& 0xFF00`?** O resultado é `0xAF00`: o primeiro byte fica isolado, mas continua em cima, valendo 44.800 e não `0xAF`. Ainda falta o `>> 8` para trazê-lo para baixo. Como o `>> 8` já descarta os 8 bits de baixo, a máscara antes dele não muda nada: `w >> 8` sozinho basta.
-
-**4. Se o A é gravado primeiro, por que ele fica no endereço maior?** Porque a pilha desce: o primeiro byte gravado cai em `SP - 1` e o segundo em `SP - 2`. É a diferença entre a ordem no tempo e a ordem nos endereços, explicada no `02_ENDIANNESS.md`.
-
-**5. O que faz o `(uint8_t)` na frente da conta?** O C faz a conta em `int` (32 bits). Guardar num `uint8_t` mantém só os 8 bits da direita e descarta o resto. O `(uint8_t)` escreve esse corte de forma explícita: o resultado é o mesmo sem ele, mas fica claro para quem lê que a intenção é ficar com um byte.
-
-## 12. Resumo da Parte 2
+## 10. Resumo da Parte 2
 
 ```
-par → bytes:       alto = par >> 8, baixo = (uint8_t)par
+par → bytes:       alto = par >> 8, baixo = par & 0xFF
 bytes → par:       par  = (alto << 8) | baixo
 flags:             Z=0x80, N=0x40, H=0x20, C=0x10; F & 0xF0 sempre
 XOR A:             zera o A em 1 byte
-ordem na memória:  02_ENDIANNESS.md
+ordem na memória:  capítulo Big-endian e little-endian
 ```
 
 ---
 
 # Cenários Gherkin (Game Boy)
 
-Mesmo padrão de nomes do `06_STACK_POINTER.md`: "[ação ou condição] e deve [resultado esperado]", uma regra por cenário, Dado com valores concretos, e os dois bytes de cada valor diferentes. Exceção: casos de borda, como todos os bits ligados, desde que o nome diga que é borda.
+Mesmo padrão de nomes do capítulo *Stack Pointer (SP)*: "[ação ou condição] e deve [resultado esperado]", uma regra por cenário, Dado com valores concretos, e os dois bytes de cada valor diferentes. Exceção: casos de borda, como todos os bits ligados, desde que o nome diga que é borda.
 
 ```gherkin
 # language: pt
@@ -520,10 +458,3 @@ Funcionalidade: Zerar um registrador com o truque do ou exclusivo
 ```
 
 O cenário do `XOR A` vai precisar também verificar as flags (o `XOR A` liga a flag Z), mas isso fica para quando as instruções da ALU forem implementadas.
-
-## Referências
-
-- [Pan Docs: CPU Registers and Flags](https://gbdev.io/pandocs/CPU_Registers_and_Flags.html), para as flags Z, N, H e C do registrador F.
-- [Pan Docs: CPU Instruction Set](https://gbdev.io/pandocs/CPU_Instruction_Set.html), para instruções como `XOR A` e o efeito de cada uma nas flags.
-- [cppreference: operadores aritméticos e de bits em C](https://en.cppreference.com/w/c/language/operator_arithmetic), para `&`, `|`, `^`, `~`, `<<`, `>>` e a promoção para `int`.
-- `02_ENDIANNESS.md`, para a ordem dos bytes na memória.

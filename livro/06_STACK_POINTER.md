@@ -1,6 +1,6 @@
 # Stack Pointer (SP)
 
-Este documento está dividido em duas partes:
+Este capítulo está dividido em duas partes:
 
 - **Parte 1: o conceito geral.** O que é uma pilha, o que é o SP e como isso funciona em qualquer CPU. Nesta parte não aparece nenhum endereço nem registrador do Game Boy.
 - **Parte 2: o SP no Game Boy clássico.** Como a CPU do Game Boy (SM83) implementa a pilha, com endereços reais, instruções, ciclos e cenários de teste.
@@ -49,7 +49,7 @@ Na CPU, a pilha **não é um hardware separado**. Ela é só uma região da mem�
 
 2. **Guardar registradores temporariamente.** Se uma função precisa usar um registrador que contém algo importante, ela guarda o valor na pilha, usa o registrador e depois recupera o valor original.
 
-3. **Guardar variáveis locais e parâmetros.** Em C, uma variável declarada dentro de uma função normalmente vive na pilha (o compilador pode também mantê-la só num registrador). O conjunto de dados de uma chamada (parâmetros, variáveis locais, endereço de retorno) é chamado de *stack frame*.
+3. **Guardar variáveis locais e parâmetros.** Os dados de uma chamada de função (parâmetros, variáveis locais, endereço de retorno) ficam juntos na pilha. Esse conjunto é chamado de *stack frame*.
 
 4. **Atender interrupções.** Quando o hardware interrompe o programa, a CPU guarda onde estava para poder voltar depois.
 
@@ -103,7 +103,7 @@ Cada CPU responde a duas perguntas de um jeito:
 ```
 
 | CPU           | Cresce para | Tipo  | SP aponta para        | Observação                                |
-|---------------|-------------|-------|-----------------------|-------------------------------------------|
+| ------------- | ----------- | ----- | --------------------- | ----------------------------------------- |
 | x86 (ESP/RSP) | baixo       | full  | item mais recente     |                                           |
 | ARM (SP)      | baixo       | full  | item mais recente     | convenção padrão (AAPCS)                  |
 | Z80 (SP)      | baixo       | full  | item mais recente     |                                           |
@@ -112,7 +112,7 @@ Cada CPU responde a duas perguntas de um jeito:
 
 Por isso, a frase "o SP aponta para o item mais recente" só vale para pilhas *full*. É uma característica de cada CPU, não a definição de SP.
 
-### Adendo: o valor inicial do SP é uma borda, não uma caixinha
+### Adendo: o valor inicial do SP é uma borda, não um endereço gravado
 
 Numa pilha *full descending*, o PUSH desce o SP **antes** de gravar. Por isso o valor inicial do SP é o endereço **logo depois do fim** da área da pilha, e esse endereço nunca é gravado pela pilha. Ele marca o limite, como o tampo da mesa debaixo de uma pilha de pratos: nenhum prato fica dentro do tampo.
 
@@ -123,7 +123,7 @@ Numa pilha *full descending*, o PUSH desce o SP **antes** de gravar. Por isso o 
    1º PUSH: SP desce para 0x7FFF e grava; desce para 0x7FFE e grava
 ```
 
-Não há desperdício: os 256 bytes da área são todos usados, e o endereço inicial simplesmente não pertence a ela. É a mesma ideia de um ponteiro para o fim de um array em C: num array de 10 elementos, `&v[10]` marca o fim, mas `v[10]` não é um elemento. No x86, o sistema operacional faz isso ao preparar um programa: coloca o RSP logo acima da região reservada para a pilha.
+Não há desperdício: os 256 bytes da área são todos usados, e o endereço inicial simplesmente não pertence a ela.
 
 Na convenção *empty* (como no 6502), o PUSH grava primeiro e desce depois, então o endereço inicial **é** usado. As duas convenções aproveitam todos os bytes; muda só onde fica o limite.
 
@@ -168,7 +168,7 @@ Endianness diz **onde** cada byte termina. A **ordem em que** a CPU grava os doi
 
 ## 7. Riscos da pilha
 
-- **Estouro (*stack overflow*)**: a pilha cresce até invadir uma região com outros dados, que são sobrescritos. CPUs simples não avisam. Em computadores com sistema operacional, normalmente existe uma página de memória de proteção, e o programa é encerrado (é o *segmentation fault* de uma recursão infinita em C).
+- **Estouro (*stack overflow*)**: a pilha cresce até invadir uma região com outros dados, que são sobrescritos. CPUs simples não avisam. Em computadores com sistema operacional, normalmente existe uma página de memória de proteção, e o programa é encerrado (é o erro que aparece numa recursão infinita).
 - **POP sem PUSH (*underflow*)**: o programa recupera dados que não guardou e lê lixo.
 - **Desbalanceamento**: cada PUSH precisa de um POP correspondente antes do retorno da função. Se sobrar ou faltar um item, o retorno lê o valor errado como endereço e o programa salta para um lugar qualquer.
 - **POP não apaga**: recuperar um item só move o SP. Os bytes continuam na memória até alguém sobrescrevê-los. Não dá para depender deles, porque o próximo PUSH (ou uma interrupção) pode sobrescrevê-los a qualquer momento.
@@ -224,14 +224,14 @@ Como a HRAM tem só 127 bytes, muitos jogos movem a pilha para a WRAM logo no in
 ## 10. O que muda em relação ao caso geral
 
 | Aspecto             | Em geral                         | No SM83                              |
-|---------------------|----------------------------------|--------------------------------------|
+| ------------------- | -------------------------------- | ------------------------------------ |
 | Convenção           | varia (seção 4)                  | full descending                      |
 | Endereço de retorno | pilha ou link register           | sempre na pilha                      |
 | Tamanho do item     | depende da CPU                   | sempre 2 bytes (um par)              |
 | SP como operando    | no x86, registrador de uso geral | só em instruções próprias (seção 11) |
 | Estouro             | em PCs, o sistema detecta        | sem aviso: sobrescreve os vizinhos   |
 
-Curiosidade para o futuro: no Game Boy clássico existe o *OAM bug*. Se um registrador de 16 bits (incluindo o SP, em PUSH e POP) for incrementado ou decrementado apontando para a região `0xFE00`–`0xFEFF` em certo momento do desenho da tela, a memória dos sprites é corrompida. Só importa quando o emulador chegar ao vídeo.
+Curiosidade para o futuro: no Game Boy clássico existe o *OAM bug*. Se um registrador de 16 bits (incluindo o SP, em PUSH e POP) for incrementado ou decrementado apontando para a região `0xFE00`–`0xFEFF` em certo momento do desenho da tela, a memória dos sprites é corrompida.
 
 ## 11. Instruções que usam o SP
 
@@ -239,42 +239,42 @@ Ciclos em T-cycles (4 T-cycles = 1 M-cycle). Nas versões condicionais, o primei
 
 **Escrevem na pilha** (SP desce 2)
 
-| Instrução    | O que faz                            |  Ciclos |
-|--------------|--------------------------------------|--------:|
-| PUSH rr      | guarda um par de registradores       |      16 |
-| CALL nn      | guarda o endereço de retorno e salta |      24 |
-| CALL cc, nn  | idem, se a condição for verdadeira   | 24 / 12 |
-| RST n        | CALL de 1 byte para endereço fixo    |      16 |
-| interrupção  | o hardware guarda o PC e salta       |      20 |
+| Instrução   | O que faz                            | Ciclos  |
+| ----------- | ------------------------------------ | ------- |
+| PUSH rr     | guarda um par de registradores       | 16      |
+| CALL nn     | guarda o endereço de retorno e salta | 24      |
+| CALL cc, nn | idem, se a condição for verdadeira   | 24 / 12 |
+| RST n       | CALL de 1 byte para endereço fixo    | 16      |
+| interrupção | o hardware guarda o PC e salta       | 20      |
 
 **Leem da pilha** (SP sobe 2)
 
-| Instrução    | O que faz                            |  Ciclos |
-|--------------|--------------------------------------|--------:|
-| POP rr       | recupera um par de registradores     |      12 |
-| RET          | recupera o endereço e volta          |      16 |
-| RET cc       | idem, se a condição for verdadeira   |  20 / 8 |
-| RETI         | RET que também liga as interrupções  |      16 |
+| Instrução | O que faz                           | Ciclos |
+| --------- | ----------------------------------- | ------ |
+| POP rr    | recupera um par de registradores    | 12     |
+| RET       | recupera o endereço e volta         | 16     |
+| RET cc    | idem, se a condição for verdadeira  | 20 / 8 |
+| RETI      | RET que também liga as interrupções | 16     |
 
 **Mudam o SP sem tocar na pilha**
 
-| Instrução    | O que faz                            |  Ciclos |
-|--------------|--------------------------------------|--------:|
-| LD SP, nn    | SP recebe um valor fixo              |      12 |
-| LD SP, HL    | SP recebe HL                         |       8 |
-| ADD SP, e8   | SP recebe SP + valor com sinal       |      16 |
-| INC SP       | SP + 1                               |       8 |
-| DEC SP       | SP - 1                               |       8 |
+| Instrução  | O que faz                      | Ciclos |
+| ---------- | ------------------------------ | ------ |
+| LD SP, nn  | SP recebe um valor fixo        | 12     |
+| LD SP, HL  | SP recebe HL                   | 8      |
+| ADD SP, e8 | SP recebe SP + valor com sinal | 16     |
+| INC SP     | SP + 1                         | 8      |
+| DEC SP     | SP - 1                         | 8      |
 
 **Leem o SP sem mudá-lo**
 
-| Instrução    | O que faz                            |  Ciclos |
-|--------------|--------------------------------------|--------:|
-| LD (nn), SP  | grava o SP na memória (2 bytes)      |      20 |
-| LD HL, SP+e8 | HL recebe SP + valor com sinal       |      12 |
-| ADD HL, SP   | HL recebe HL + SP                    |       8 |
+| Instrução    | O que faz                       | Ciclos |
+| ------------ | ------------------------------- | ------ |
+| LD (nn), SP  | grava o SP na memória (2 bytes) | 20     |
+| LD HL, SP+e8 | HL recebe SP + valor com sinal  | 12     |
+| ADD HL, SP   | HL recebe HL + SP               | 8      |
 
-`ADD SP, e8` e `LD HL, SP+e8` são as únicas que alteram flags: Z e N viram 0, e H e C são calculados como se fosse uma soma sem sinal do byte baixo do SP com `e8`. Isso costuma gerar bugs em emuladores, então vale um teste próprio quando você chegar nelas.
+`ADD SP, e8` e `LD HL, SP+e8` são as únicas que alteram flags: Z e N viram 0, e H e C são calculados como se fosse uma soma sem sinal do byte baixo do SP com `e8`.
 
 ## 12. PUSH e POP
 
@@ -301,7 +301,6 @@ PUSH e POP sempre usam um **par** de registradores: AF, BC, DE ou HL. Não exist
    0xFFFD  --                0xFFFD  12  (B, alto)
    0xFFFC  --                0xFFFC  34  (C, baixo)  <- SP
 
-
    POP DE (lendo o que o PUSH BC deixou)
 
    ANTES                     DEPOIS
@@ -320,12 +319,12 @@ O par do POP não precisa ser o mesmo do PUSH. `PUSH BC` seguido de `POP DE` é 
 
 ### Adendo: separar e juntar os bytes do par
 
-O PUSH recebe um par de 16 bits e precisa gravar dois bytes; o POP lê dois bytes e precisa montar o par. O emulador usa o que está em dois documentos:
+O PUSH recebe um par de 16 bits e precisa gravar dois bytes; o POP lê dois bytes e precisa montar o par. Isso envolve dois assuntos com capítulo próprio:
 
-- **As operações de bits** estão no `01_BITS_E_BYTES.md`. Para separar no PUSH (seção 11), o byte alto é `(uint8_t)(par >> 8)` e o baixo é `(uint8_t)par`. Para juntar no POP, o par é `(alto << 8) | baixo`. No `POP AF`, o byte que vai para o F passa por `& 0xF0` (seção 10, flags).
-- **A ordem dos bytes na memória** está no `02_ENDIANNESS.md`. O alto vai para `SP - 1` e o baixo para `SP - 2`, então o baixo termina no endereço menor (little-endian), mesmo sendo gravado depois. No POP, o byte em `SP` é o baixo e o byte em `SP + 1` é o alto.
+- **Separar e juntar os bytes** está no capítulo *Bits, bytes e operações de bits* (seção 9): o byte alto é `par >> 8`, o baixo é `par & 0xFF`, e o par volta com `(alto << 8) | baixo`. No `POP AF`, o byte que vai para o F passa por `& 0xF0` (seção 8, flags).
+- **A ordem dos bytes na memória** está no capítulo *Big-endian e little-endian*. O alto vai para `SP - 1` e o baixo para `SP - 2`, então o baixo termina no endereço menor (little-endian), mesmo sendo gravado depois. No POP, o byte em `SP` é o baixo e o byte em `SP + 1` é o alto.
 
-A implementação atual do `stack_push` e a tabela da memória depois de empilhar o AF e o BC estão na seção 11.1 do `01_BITS_E_BYTES.md`.
+A tabela da memória depois de empilhar o AF e o BC está na seção 9.1 do capítulo *Bits, bytes e operações de bits*.
 
 ## 13. CALL, RET, RST, RETI e interrupções
 
@@ -439,7 +438,7 @@ O SP é um número de 16 bits. Se ele estiver em `0x0000` e descer, vai para `0x
 
 # Cenários Gherkin (Game Boy)
 
-Os cenários descrevem o comportamento esperado do SM83. Cada um pode virar um teste em C.
+Os cenários descrevem o comportamento esperado do SM83. Cada um pode virar um teste.
 
 ## Padrão de nomes dos cenários
 
@@ -460,9 +459,9 @@ Regras:
 
 ## O que os testes conseguem verificar
 
-Os cenários verificam o estado **depois** da instrução: registradores, SP e memória. É isso que um teste em C consegue observar depois de chamar a função da instrução.
+Os cenários verificam o estado **depois** da instrução: registradores, SP e memória. É o que dá para observar de fora quando a instrução termina.
 
-A ordem em que os bytes são gravados (alto antes do baixo) está descrita na seção 12, mas não aparece nos cenários. Para testá-la, seria preciso que o módulo de memória registrasse cada escrita numa lista. Vale fazer isso só se um dia for necessário (por exemplo, para o OAM bug).
+A ordem em que os bytes são gravados (alto antes do baixo) está descrita na seção 12, mas não aparece nos cenários. Para observá-la, seria preciso registrar cada escrita na memória, na ordem em que acontece. Isso só importa em casos como o OAM bug.
 
 ```gherkin
 # language: pt
@@ -481,29 +480,29 @@ Funcionalidade: Guardar e recuperar valores na pilha do Game Boy
   Cenário: Guardar um par de valores e deve registrá-lo como o item mais recente da pilha
     Dado que o SP está em 0xFFFE
     E que BC vale 0x1234
-    E que as caixinhas 0xFFFD e 0xFFFC contêm 0xFF
+    E que os endereços 0xFFFD e 0xFFFC contêm 0xFF
     Quando eu executo PUSH BC
-    Então a caixinha 0xFFFD contém 0x12
-    E a caixinha 0xFFFC contém 0x34
+    Então o endereço 0xFFFD contém 0x12
+    E o endereço 0xFFFC contém 0x34
     E o SP está em 0xFFFC
     E BC continua valendo 0x1234
 
   Cenário: Recuperar o item mais recente da pilha e deve devolver seus dois valores ao par DE
     Dado que o SP está em 0xFFFC
     E que DE vale 0x0000
-    E que a caixinha 0xFFFC contém 0x34
-    E que a caixinha 0xFFFD contém 0x12
+    E que o endereço 0xFFFC contém 0x34
+    E que o endereço 0xFFFD contém 0x12
     Quando eu executo POP DE
     Então DE vale 0x1234
     E o SP está em 0xFFFE
-    E as caixinhas 0xFFFC e 0xFFFD continuam com 0x34 e 0x12
+    E os endereços 0xFFFC e 0xFFFD continuam com 0x34 e 0x12
 
   Cenário: Recuperar de uma pilha com dois itens e deve devolver o último que entrou ao par HL
     Dado que o SP está em 0xFFFA
-    E que a caixinha 0xFFFA contém 0x44
-    E que a caixinha 0xFFFB contém 0x33
-    E que a caixinha 0xFFFC contém 0x22
-    E que a caixinha 0xFFFD contém 0x11
+    E que o endereço 0xFFFA contém 0x44
+    E que o endereço 0xFFFB contém 0x33
+    E que o endereço 0xFFFC contém 0x22
+    E que o endereço 0xFFFD contém 0x11
     E que HL vale 0x0000
     Quando eu executo POP HL
     Então HL vale 0x3344
@@ -511,10 +510,10 @@ Funcionalidade: Guardar e recuperar valores na pilha do Game Boy
 
   Cenário: Recuperar dois itens seguidos e deve devolvê-los na ordem inversa em que foram guardados
     Dado que o SP está em 0xFFFA
-    E que a caixinha 0xFFFA contém 0x44
-    E que a caixinha 0xFFFB contém 0x33
-    E que a caixinha 0xFFFC contém 0x22
-    E que a caixinha 0xFFFD contém 0x11
+    E que o endereço 0xFFFA contém 0x44
+    E que o endereço 0xFFFB contém 0x33
+    E que o endereço 0xFFFC contém 0x22
+    E que o endereço 0xFFFD contém 0x11
     E que HL e DE valem 0x0000
     Quando eu executo POP HL
     E eu executo POP DE
@@ -524,8 +523,8 @@ Funcionalidade: Guardar e recuperar valores na pilha do Game Boy
 
   Cenário: Recuperar um item para o acumulador e as flags e deve descartar os quatro bits menos significativos das flags
     Dado que o SP está em 0xFFFC
-    E que a caixinha 0xFFFC contém 0xFF
-    E que a caixinha 0xFFFD contém 0x12
+    E que o endereço 0xFFFC contém 0xFF
+    E que o endereço 0xFFFD contém 0x12
     E que AF vale 0x0000
     Quando eu executo POP AF
     Então A vale 0x12
@@ -536,45 +535,45 @@ Funcionalidade: Guardar e recuperar valores na pilha do Game Boy
     Dado que o SP está em 0xFFFE
     E que o PC vale 0x0150
     E que a instrução em 0x0150 é CALL 0x0400 (3 bytes)
-    E que as caixinhas 0xFFFD e 0xFFFC contêm 0xFF
+    E que os endereços 0xFFFD e 0xFFFC contêm 0xFF
     Quando eu executo CALL 0x0400
-    Então a caixinha 0xFFFD contém 0x01
-    E a caixinha 0xFFFC contém 0x53
+    Então o endereço 0xFFFD contém 0x01
+    E o endereço 0xFFFC contém 0x53
     E o SP está em 0xFFFC
     E o PC vale 0x0400
 
   Cenário: Terminar uma função e deve continuar a execução no endereço guardado na pilha
     Dado que o SP está em 0xFFFC
     E que o PC vale 0x0404
-    E que a caixinha 0xFFFC contém 0x53
-    E que a caixinha 0xFFFD contém 0x01
+    E que o endereço 0xFFFC contém 0x53
+    E que o endereço 0xFFFD contém 0x01
     Quando eu executo RET
     Então o PC vale 0x0153
     E o SP está em 0xFFFE
 
   Cenário: Mudar a posição da pilha e deve passar a apontar para o novo endereço sem alterar a memória
     Dado que o SP está em 0xFFFE
-    E que a caixinha 0xFFFD contém 0x12
-    E que a caixinha 0xFFFC contém 0x34
+    E que o endereço 0xFFFD contém 0x12
+    E que o endereço 0xFFFC contém 0x34
     Quando eu executo LD SP, 0xE000
     Então o SP está em 0xE000
-    E as caixinhas 0xFFFD e 0xFFFC continuam com 0x12 e 0x34
+    E os endereços 0xFFFD e 0xFFFC continuam com 0x12 e 0x34
 
   Cenário: Guardar um par com a pilha no início da memória e deve continuar no fim da memória
     Dado que o SP está em 0x0000
     E que BC vale 0x1234
-    E que a caixinha 0xFFFF (registrador de interrupções) contém 0x00
-    E que a caixinha 0xFFFE contém 0xFF
+    E que o endereço 0xFFFF (registrador de interrupções) contém 0x00
+    E que o endereço 0xFFFE contém 0xFF
     Quando eu executo PUSH BC
-    Então a caixinha 0xFFFF contém 0x12
-    E a caixinha 0xFFFE contém 0x34
+    Então o endereço 0xFFFF contém 0x12
+    E o endereço 0xFFFE contém 0x34
     E o SP está em 0xFFFE
 
   Cenário: Recuperar um par no fim da memória e deve continuar no início da memória
     Dado que o SP está em 0xFFFE
     E que DE vale 0x0000
-    E que a caixinha 0xFFFE contém 0x34
-    E que a caixinha 0xFFFF contém 0x12
+    E que o endereço 0xFFFE contém 0x34
+    E que o endereço 0xFFFF contém 0x12
     Quando eu executo POP DE
     Então DE vale 0x1234
     E o SP está em 0x0000
@@ -582,22 +581,12 @@ Funcionalidade: Guardar e recuperar valores na pilha do Game Boy
   Cenário: Guardar um par ao lado de dados do jogo e deve sobrescrever esses dados
     Dado que o SP está em 0xC102
     E que BC vale 0xAABB
-    E que a caixinha 0xC101 contém 0x55
-    E que a caixinha 0xC100 contém 0x66
+    E que o endereço 0xC101 contém 0x55
+    E que o endereço 0xC100 contém 0x66
     Quando eu executo PUSH BC
-    Então a caixinha 0xC101 contém 0xAA, e o 0x55 foi perdido
-    E a caixinha 0xC100 contém 0xBB, e o 0x66 foi perdido
+    Então o endereço 0xC101 contém 0xAA, e o 0x55 foi perdido
+    E o endereço 0xC100 contém 0xBB, e o 0x66 foi perdido
     E o SP está em 0xC100
 ```
 
-Cenários para depois, quando existirem as partes do emulador de que dependem: `RST n`, `CALL cc` e `RET cc` (precisam das flags), `RETI` e o atendimento de interrupções (precisam do IME e do registrador IF), e `ADD SP, e8` e `LD HL, SP+e8` (precisam do cálculo das flags H e C).
-
-## Referências
-
-- [Pan Docs: Memory Map](https://gbdev.io/pandocs/Memory_Map.html), para HRAM, WRAM e o registrador IE em `0xFFFF`.
-- [Pan Docs: Power Up Sequence](https://gbdev.io/pandocs/Power_Up_Sequence.html), para o SP valendo `0xFFFE` depois do boot.
-- [Pan Docs: CPU Instruction Set](https://gbdev.io/pandocs/CPU_Instruction_Set.html), para PUSH, POP, CALL, RET, RST e os ciclos de cada uma.
-- [Pan Docs: Interrupts](https://gbdev.io/pandocs/Interrupts.html), para o IME e os endereços fixos de cada interrupção.
-- [Pan Docs: OAM Corruption Bug](https://gbdev.io/pandocs/OAM_Corruption_Bug.html), para o *OAM bug* citado na seção 10.
-- [Tabela de opcodes do SM83 (gbdev)](https://gbdev.io/gb-opcodes/optables/), para os bytes e os ciclos de cada instrução numa tabela só.
-- `01_BITS_E_BYTES.md` e `02_ENDIANNESS.md`, para separar e juntar os bytes do par e para a ordem deles na memória.
+Cenários para depois, quando os capítulos de que dependem estiverem escritos: `RST n`, `CALL cc` e `RET cc` (precisam das flags), `RETI` e o atendimento de interrupções (precisam do IME e do registrador IF), e `ADD SP, e8` e `LD HL, SP+e8` (precisam do cálculo das flags H e C).

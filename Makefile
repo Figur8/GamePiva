@@ -8,6 +8,7 @@ BOOK_DIR = livro
 BOOK_SRCS = $(sort $(wildcard $(BOOK_DIR)/*.md))
 BOOK_PDF = livro.pdf
 BOOK_BREAK = .quebra_de_pagina.md
+BOOK_META = $(BOOK_DIR)/metadados.yaml
 
 # Todo arquivo test_*.c vira um teste.
 TEST_SRCS = $(wildcard test_*.c)
@@ -64,13 +65,10 @@ help:
 # para cada capítulo começar numa página nova.
 pdf: $(BOOK_PDF)
 
-$(BOOK_PDF): $(BOOK_SRCS)
+$(BOOK_PDF): $(BOOK_SRCS) $(BOOK_META)
 	@printf '\n\\newpage\n' > $(BOOK_BREAK)
 	pandoc $(foreach f,$(BOOK_SRCS),$(f) $(BOOK_BREAK)) \
-		--from markdown --pdf-engine=xelatex --toc --toc-depth=2 \
-		--metadata title="Do bit ao Kirby" --metadata lang=pt-BR \
-		-V geometry:margin=2.5cm -V fontsize=11pt \
-		-V mainfont="DejaVu Serif" -V monofont="DejaVu Sans Mono" \
-		-V monofontoptions=Scale=0.8 \
+		--from markdown --pdf-engine=xelatex \
+		--metadata-file=$(BOOK_META) \
 		-o $@
 	@rm -f $(BOOK_BREAK)

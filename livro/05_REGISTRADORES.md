@@ -1,9 +1,9 @@
 # Registradores
 
-Este documento está dividido em duas partes:
+Este capítulo está dividido em duas partes:
 
 - **Parte 1: o conceito geral.** O que é um registrador, por que uma CPU tem tão poucos, e como as CPUs costumam organizá-los. Nesta parte não aparece nenhum registrador do Game Boy.
-- **Parte 2: os registradores do Game Boy clássico.** Os registradores do SM83, os pares, o papel de cada um, o estado depois do boot e como isso ficou no código do projeto, com cenários de teste.
+- **Parte 2: os registradores do Game Boy clássico.** Os registradores do SM83, os pares, o papel de cada um e o estado depois do boot, com cenários de teste.
 
 Se um trecho da Parte 1 citar `AF`, `HL` ou `0x0100`, ele está no lugar errado.
 
@@ -13,7 +13,7 @@ Se um trecho da Parte 1 citar `AF`, `HL` ou `0x0100`, ele está no lugar errado.
 
 ## 1. O que é um registrador
 
-Um registrador é uma caixinha de memória **dentro da CPU**. Ele guarda um número, igual a uma posição da RAM, mas com três diferenças:
+Um registrador é um pequeno espaço de memória **dentro da CPU**. Ele guarda um número, igual a uma posição da RAM, mas com três diferenças:
 
 - **Fica dentro do processador.** Não precisa passar pelo barramento para ser lido ou escrito.
 - **É muito rápido.** A CPU lê e escreve um registrador dentro de um único passo de uma instrução.
@@ -56,7 +56,7 @@ Quase toda CPU tem estes papéis, mesmo que mude o nome:
 | Uso geral            | Qualquer valor que o programa precisa ter à mão | contadores, valores temporários         |
 | Ponteiro             | Um endereço de memória                          | "leia o byte no endereço que eu guardo" |
 | Contador de programa | O endereço da próxima instrução (PC)            | anda sozinho a cada byte de código lido |
-| Ponteiro de pilha    | Onde a pilha está agora (SP)                    | veja o `06_STACK_POINTER.md`               |
+| Ponteiro de pilha    | Onde a pilha está agora (SP)                    | veja o capítulo *Stack Pointer (SP)*    |
 | Flags (ou status)    | Bits que lembram como foi a última conta        | "deu zero?", "passou do limite?"        |
 
 Algumas CPUs juntam papéis. Num projeto *de acumulador*, quase toda conta passa obrigatoriamente por um registrador especial. Num projeto *de uso geral*, qualquer registrador pode receber o resultado de qualquer conta.
@@ -75,9 +75,9 @@ Uma CPU de 8 bits faz contas de 8 bits, mas endereços costumam ter 16 bits (65.
    lidos juntos como "XY" (16 bits) = 0x1234
 ```
 
-Não existe um registrador de 16 bits escondido. São as mesmas duas caixinhas; a CPU só tem instruções que leem e escrevem as duas de uma vez. O x86 faz isso até hoje: `AX` é o par formado por `AH` (alto) e `AL` (baixo).
+Não existe um registrador de 16 bits escondido. São os mesmos dois registradores; a CPU só tem instruções que leem e escrevem as duas de uma vez. O x86 faz isso até hoje: `AX` é o par formado por `AH` (alto) e `AL` (baixo).
 
-Juntar e separar os dois bytes é exatamente o que o `01_BITS_E_BYTES.md` explica nas operações `<<`, `>>`, `|` e `&`.
+Juntar e separar os dois bytes é exatamente o que o capítulo *Bits, bytes e operações de bits* explica nas operações `<<`, `>>`, `|` e `&`.
 
 ## 5. Comparação entre CPUs
 
@@ -90,7 +90,6 @@ Juntar e separar os dois bytes é exatamente o que o `01_BITS_E_BYTES.md` explic
 
 ## 6. Riscos e confusões comuns
 
-- **Registrador não é variável.** Em C você declara quantas variáveis quiser; a CPU tem um número fixo de registradores. O compilador decide o que vai para registrador e o que vai para a RAM.
 - **O par não é um terceiro registrador.** Escrever no par muda os dois de 8 bits, e escrever num de 8 bits muda o par.
 - **Flags mudam sozinhas.** Muitas instruções alteram as flags como efeito colateral. Um valor de flag só vale até a próxima conta.
 - **Valor inicial.** Ao ligar, o conteúdo dos registradores não é garantido em muitas CPUs. Quem deixa tudo num estado conhecido é o código de boot.
@@ -148,7 +147,7 @@ A CPU do Game Boy (SM83) é parente do Z80, mas mais enxuta:
 | B, C        | 8    | Uso geral; juntos (BC), muito usados como contador ou ponteiro |
 | D, E        | 8    | Uso geral; juntos (DE), muito usados como ponteiro de destino  |
 | H, L        | 8    | Uso geral; juntos (HL), o ponteiro com mais instruções         |
-| SP          | 16   | Ponteiro de pilha (veja o `06_STACK_POINTER.md`)                  |
+| SP          | 16   | Ponteiro de pilha (veja o capítulo *Stack Pointer (SP)*)       |
 | PC          | 16   | Endereço da próxima instrução                                  |
 
 Por que o HL é especial: várias instruções usam o byte **no endereço guardado em HL** como se fosse um registrador. Escreve-se `(HL)`, com parênteses. `LD A, (HL)` quer dizer "copie para o A o byte que está no endereço HL". Existem também `LD A, (HL+)` e `LD A, (HL-)`, que leem e já andam o HL, ótimos para percorrer listas. BC e DE também servem de ponteiro, mas em bem menos instruções.
@@ -166,11 +165,11 @@ No par, o primeiro registrador é sempre o **alto**:
 | DE  | D         | E          | D = 0x00, E = 0xD8 → DE = 0x00D8 |
 | HL  | H         | L          | H = 0x01, L = 0x4D → HL = 0x014D |
 
-Isso é sobre **o registrador**, não sobre a memória. Quando um par vai para a memória (num PUSH, por exemplo), aí entra o little-endian: o byte baixo fica no endereço menor. As duas ideias estão separadas no `02_ENDIANNESS.md`.
+Isso é sobre **o registrador**, não sobre a memória. Quando um par vai para a memória (num PUSH, por exemplo), aí entra o little-endian: o byte baixo fica no endereço menor. As duas ideias estão separadas no capítulo *Big-endian e little-endian*.
 
 ## 11. O registrador F
 
-O F não guarda um número: cada bit é um interruptor. A explicação completa, com máscaras e receitas em C, está na seção 10 do `01_BITS_E_BYTES.md`. O resumo:
+O F não guarda um número: cada bit é um interruptor. A explicação completa, com as máscaras de cada flag, está na seção 8 do capítulo *Bits, bytes e operações de bits*. O resumo:
 
 ```
    bit:   7   6   5   4   3   2   1   0
@@ -191,8 +190,6 @@ Exemplo: `LD B, C` (copiar C para B) é o opcode `0x41`, que em binário é `01 
 
 O F não aparece na tabela: nenhuma instrução de 8 bits usa o F como registrador comum. O código `110` não é um registrador, é o byte no endereço HL.
 
-Isso vai importar no decodificador de instruções: em vez de escrever 64 casos de `LD r, r'` à mão, dá para extrair os bits e escolher o registrador por essa tabela.
-
 ## 13. O estado depois do boot
 
 Ao ligar, quem prepara os registradores é a boot ROM. Quando ela termina e o jogo começa em `0x0100`, o DMG está assim ([Pan Docs, Power Up Sequence](https://gbdev.io/pandocs/Power_Up_Sequence.html)):
@@ -210,7 +207,7 @@ Ao ligar, quem prepara os registradores é a boot ROM. Quando ela termina e o jo
 | SP          | 0xFFFE       | A boot ROM faz `LD SP, 0xFFFE` logo no início                    |
 | PC          | 0x0100       | Ponto de entrada do cartucho                                     |
 
-Quase todo cartucho tem checksum de cabeçalho diferente de zero (o byte em `0x014D`), por isso o F aparece como `0xB0` em quase toda tabela. No Kirby, esse byte é `0x98`, então o F começa em `0xB0`.
+Quase todo cartucho tem checksum de cabeçalho diferente de zero (o byte em `0x014D`), por isso o F aparece como `0xB0` em quase toda tabela. Por exemplo, se esse byte for `0x98`, o F começa em `0xB0`.
 
 O A muda de modelo para modelo (no Game Boy Pocket ele fica `0xFF`), e por isso alguns jogos leem o A logo no início para descobrir em qual console estão.
 
@@ -225,71 +222,7 @@ O A muda de modelo para modelo (no Game Boy Pocket ele fica `0xFF`), e por isso 
 | Flags              | 8 bits, ou mais       | 4 flags; os 4 bits baixos não existem    |
 | Valor inicial      | às vezes indefinido   | o deixado pela boot ROM (seção 13)       |
 
-## 15. Como ficou no projeto
-
-O módulo é o `registers.h` / `registers.c`.
-
-**Os registradores ficam numa struct, cada um com seu campo de 8 bits:**
-
-```c
-typedef struct {
-    uint16_t PC;
-    uint16_t SP;
-    uint8_t A;
-    uint8_t B;
-    uint8_t C;
-    uint8_t D;
-    uint8_t E;
-    uint8_t F;
-    uint8_t H;
-    uint8_t L;
-} Registers;
-```
-
-`sizeof(Registers)` dá 12: 2 + 2 + 8 × 1, sem espaço sobrando entre os campos.
-
-**Os pares são funções, não campos.** O par é montado na hora a partir dos dois bytes, e desmontado na hora de gravar:
-
-```c
-uint16_t get_bc_register(const Registers* reg) {
-    return (((uint16_t)reg->B) << 8) | reg->C;   // alto << 8, OU baixo
-}
-
-void set_bc_register(Registers* reg, const uint8_t value_b, const uint8_t value_c) {
-    reg->B = value_b;
-    reg->C = value_c;
-}
-```
-
-Os quatro `set_*` recebem primeiro o byte alto e depois o baixo, todos na mesma ordem. Isso permite usar qualquer um deles no `stack_pop` através do tipo `PairSetter`.
-
-**O estado depois do boot** está na função `power_up_sequence`, no `main.c`, usando um compound literal para preencher a struct inteira de uma vez:
-
-```c
-void power_up_sequence(Registers* reg) {
-	*reg = (Registers){
-		.SP = 0xFFFE, .PC = 0x0100,
-		.A = 0x01, .F = 0xB0,
-		.B = 0x00, .C = 0x13,
-		.D = 0x00, .E = 0xD8,
-		.H = 0x01, .L = 0x4D
-	};
-}
-```
-
-Ela finge que a boot ROM já rodou. Isso não pertence a nenhuma peça física, e está anotado como dívida 11 no `DIVIDAS_TECNICAS.md`.
-
-### 15.1 Por que campos separados e não uma `union`
-
-Muitos emuladores declaram os pares com uma `union`, para que `BC` e `B`/`C` ocupem a mesma memória. Funciona, mas a posição do byte alto dentro da `union` depende da máquina onde o emulador roda (little-endian ou big-endian). Com campos separados e `<<`/`|`, o resultado é o mesmo em qualquer máquina. É o assunto da seção 5 do `02_ENDIANNESS.md`.
-
-### 15.2 O que ainda falta
-
-- **A máscara do F.** `set_af_register` grava o F inteiro, então `set_af_register(&reg, 0x12, 0xFF)` deixa F = `0xFF`, o que o hardware nunca faz. O lugar mais fiel ao hardware para a máscara é dentro do próprio `set_af_register`: `reg->F = value_f & 0xF0;`. Assim o `POP AF` funciona passando `set_af_register` para o `stack_pop`, sem caso especial.
-- **Os `#define` das flags terminam com `;`** (dívida 1). `if (reg.F & FLAG_Z)` não compila enquanto isso não for corrigido.
-- **Só o par AF tem teste.** BC, DE e HL ainda não têm cenário próprio no `test_registers.c`.
-
-## 16. Resumo da Parte 2
+## 15. Resumo da Parte 2
 
 ```
    BOOT ──> A=01 F=B0 B=00 C=13 D=00 E=D8 H=01 L=4D SP=FFFE PC=0100
@@ -307,7 +240,7 @@ Muitos emuladores declaram os pares com uma `union`, para que `BC` e `B`/`C` ocu
 
 # Cenários Gherkin (Game Boy)
 
-Os cenários seguem o mesmo padrão de nomes do `06_STACK_POINTER.md`: `[Ação ou condição] e deve [resultado esperado]`, uma regra por cenário, um Dado com valores concretos, e os dois bytes de um valor de 16 bits sempre diferentes entre si, para pegar a inversão de alto e baixo.
+Os cenários seguem o mesmo padrão de nomes do capítulo *Stack Pointer (SP)*: `[Ação ou condição] e deve [resultado esperado]`, uma regra por cenário, um Dado com valores concretos, e os dois bytes de um valor de 16 bits sempre diferentes entre si, para pegar a inversão de alto e baixo.
 
 ```gherkin
 # language: pt
@@ -377,7 +310,7 @@ Funcionalidade: Estado dos registradores depois do boot
     E E vale 0xD8, H vale 0x01 e L vale 0x4D
 
   Cenário: Ligar o console com um cartucho de checksum de cabeçalho diferente de zero e deve ligar as flags Z, H e C
-    Dado que o byte de checksum do cabeçalho vale 0x98, como no Kirby
+    Dado que o byte de checksum do cabeçalho vale 0x98
     Quando eu executo a sequência de power-up
     Então F vale 0xB0
 
@@ -387,12 +320,6 @@ Funcionalidade: Estado dos registradores depois do boot
     Então F vale 0x80
 ```
 
-Os dois últimos cenários pedem que a `power_up_sequence` receba a memória (ou o byte do checksum). Hoje ela grava `0xB0` fixo, que está certo para quase todo cartucho, inclusive o Kirby.
+O F depois do boot depende do byte de checksum do cabeçalho do cartucho (`0x014D`), por isso os dois últimos cenários dão esse byte no Dado.
 
 Cenários para depois, quando existir o decodificador de instruções: escolher o registrador pelos 3 bits do opcode (seção 12), `LD A, (HL)`, e `LD A, (HL+)` andando o HL depois da leitura.
-
-## Referências
-
-- [Pan Docs: CPU Registers and Flags](https://gbdev.io/pandocs/CPU_Registers_and_Flags.html)
-- [Pan Docs: Power Up Sequence](https://gbdev.io/pandocs/Power_Up_Sequence.html)
-- [Pan Docs: CPU Instruction Set](https://gbdev.io/pandocs/CPU_Instruction_Set.html)

@@ -262,24 +262,61 @@ Pronto quando: o `dmg_sound` da Blargg passa e o Kirby toca a música.
 
 ## Relógio e sincronização
 
-Todas as peças andam no mesmo cristal: 1 T-cycle = 1 dot do vídeo, e 4 T-cycles = 1 M-cycle, que é o tempo de um acesso ao barramento ([Pan Docs](https://gbdev.io/pandocs/Rendering.html)). Não é preciso sistema de eventos: cada peça avança pelo número de ciclos que a CPU gastou.
+Todas as peças andam no mesmo cristal: 1 T-cycle = 1 dot do vídeo, e 4 T-cycles = 1 M-cycle, que é o tempo de um acesso ao barramento ([Pan Docs](https://gbdev.io/pandocs/Rendering.html)). Não é preciso thread nem sistema de eventos: cada peça avança pelo número de ciclos que a CPU gastou, numa thread só.
 
-| Etapa                 | Como o tempo anda                                                                                           | Quando adotar                          | Custo                                             |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------- |
-| 1. Por instrução      | `cpu_step` devolve os ciclos; o laço chama `ppu_step` e `timer_step` com esse número                        | Fases 1 a 6                            | Baixo; erra alguns ciclos dentro de uma instrução |
-| 2. Por acesso         | Cada leitura ou escrita no barramento avança 4 T-cycles nas outras peças, como o `cycles_passed(4)` do MAME | Quando ROMs como `mem_timing` falharem | Médio; muda o núcleo, não as peças                |
-| 3. Sincronia com o PC | O laço espera até completar cerca de 16,74 ms por quadro                                                    | Fase 5, quando houver tela             | Baixo                                             |
+### Os dois relógios
 
-Na etapa 1, o laço fica assim:
+- **Tempo emulado:** um contador de ciclos. Ele não é uma peça do hardware, é só a anotação que ordena o andamento e que os testes conferem. Dentro do emulador, "o tempo passar" é somar nesse contador; nunca se espera nada.
+- **Tempo real:** o relógio do computador. Ele só entra depois que o vídeo fecha um quadro e a tela é desenhada. É ali que o laço dorme.
 
-```c
-while (rodando) {
-    int ciclos = cpu_step(&gb);
-    timer_step(&gb, ciclos);
-    ppu_step(&gb, ciclos);
-    apu_step(&gb, ciclos);
-}
+O tempo real que cada instrução leva para ser calculada varia e não é controlado. Isso não afeta a emulação, porque nenhuma peça olha o relógio do computador: elas só recebem ciclos.
+
+### Decisões tomadas
+
+1. **Os ciclos são somados na execução de cada opcode.** Cada `case` do `cpu_step` soma o custo da instrução, tirado da [tabela de opcodes do gbdev](https://gbdev.io/gb-opcodes/optables/), e o `cpu_step` devolve o total. O custo da tabela já inclui a busca do opcode, a busca dos operandos, as leituras e escritas de dados e os passos internos. É o mesmo jeito do [gb.teensy](https://github.com/blazer82/gb.teensy/blob/master/lib/CPU/CPU.cpp) (`cyclesDelta`).
+2. **A unidade é o T-cycle em todo o projeto.** NOP = 4, `JP a16` = 16. Nunca misturar com M-cycles, que é o erro mais fácil de cometer quando o número é escrito à mão.
+3. **Instruções condicionais somam um valor por caminho.** Exemplo: `JR C, e8` soma 12 se saltar e 8 se não saltar. Os testes cobrem os dois caminhos.
+4. **O HALT também soma.** Com a CPU parada, cada volta do laço conta 4 T-cycles, para o timer e o vídeo continuarem andando.
+5. **Toda leitura e escrita de dado passa por `ler8` e `gravar8`.** Hoje elas não contam ciclos; existem para que a etapa 2 (abaixo) mude só elas, sem tocar nos opcodes.
+6. **O tempo real é alinhado uma vez por quadro, contra um alvo absoluto.** O alvo é `início + ciclos_totais × 238,4 ns`, contado desde que a emulação começou. Se o laço estiver adiantado, dorme até o alvo (`clock_nanosleep` com `CLOCK_MONOTONIC` e `TIMER_ABSTIME`); se estiver atrasado, segue sem dormir. Como o alvo vem do total, um quadro lento é compensado no seguinte e o atraso não se acumula.
+7. **A `cycle()` do `main.c` sai.** A espera em tempo real a cada batida, com busy-wait (dívida 7), e o contador global (dívida 6) são substituídos pelo contador de ciclos e pela espera por quadro.
+
+### Etapas de precisão
+
+| Etapa            | Como o tempo anda                                                                                          | Quando adotar                          | Custo                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------- |
+| 1. Por instrução | Cada opcode soma seus ciclos; `cpu_step` devolve o total; o laço chama `timer_step` e `ppu_step` com ele   | Fases 1 a 6                            | Baixo; erra alguns ciclos dentro de uma instrução |
+| 2. Por acesso    | `ler8`, `gravar8` e a busca avançam 4 T-cycles nas outras peças na hora, como o `cycles_passed(4)` do MAME | Quando ROMs como `mem_timing` falharem | Médio; muda só as funções de acesso               |
+| 3. Por T-cycle   | Timer e vídeo andam dot a dot dentro do M-cycle                                                            | Quando os testes do Mooneye exigirem   | Alto                                              |
+
+O limite da etapa 1: se uma instrução lê o timer no meio dela (por exemplo, `LDH A, (0xFF04)`), ela vê o timer alguns ciclos atrasado, porque ele só anda no fim da instrução. Jogos e os `cpu_instrs` não percebem isso; os testes de timing mais finos percebem.
+
+### O laço na etapa 1
+
 ```
+inicio = agora_real()
+ciclos_totais = 0
+ciclos_do_quadro = 0
+
+repete:
+    ciclos = cpu_step()            <- executa a instrução (ou o HALT) e devolve os T-cycles
+    timer_step(ciclos)
+    ppu_step(ciclos)
+    ciclos_totais += ciclos
+    ciclos_do_quadro += ciclos
+
+    se ciclos_do_quadro >= 70224:  <- o vídeo fechou um quadro
+        ciclos_do_quadro -= 70224
+        desenha a tela
+        alvo = inicio + ciclos_totais × 238,4 ns
+        se agora_real() < alvo: dorme até alvo
+```
+
+### Como testar
+
+- **Ciclos por opcode:** o cenário coloca o contador num valor, executa um passo e confere o contador no fim, com o valor da tabela. Um teste que percorre todos os opcodes e compara com a tabela pega um ciclo esquecido.
+- **Quadro:** com o contador do quadro em 70216, uma instrução de 16 T-cycles fecha o quadro e sobram 8.
+- **Espera em tempo real:** fica fora dos testes de unidade. Se um dia precisar testar, o relógio do computador entra como parâmetro (um par de funções `agora` e `dormir_ate`), e o teste passa um relógio falso que só anota o alvo pedido.
 
 ## Marcos de validação
 
@@ -309,7 +346,8 @@ Quatro decisões precisam ser tomadas antes das fases em que pesam; nenhuma bloq
 Riscos:
 
 - **Escopo crescer para fora do emulador:** o runner de Gherkin e o framework de testes podem parar o núcleo. Uma saída é deixar o ferramental crescer puxado por uma necessidade real de cada fase.
-- **Tempo errado dentro das instruções:** a sincronização por instrução pode fazer o `mem_timing` e alguns efeitos do PPU falharem; a etapa 2 corrige sem mudar as peças.
+- **Tempo errado dentro das instruções:** a sincronização por instrução pode fazer o `mem_timing` e alguns efeitos do PPU falharem; a etapa 2 corrige mudando só `ler8`, `gravar8` e a busca.
+- **Ciclo escrito errado à mão:** um opcode com o custo errado, ou em M-cycles em vez de T-cycles, faz o timer andar errado. O teste que compara todos os opcodes com a tabela pega isso.
 - **Detalhe físico não confirmado:** a ligação exata do pino de seleção da WRAM não foi conferida num esquema elétrico; não muda o comportamento emulado.
 
 ## Referências

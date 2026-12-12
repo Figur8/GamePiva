@@ -1,17 +1,17 @@
 # Big-endian e little-endian
 
-Este documento está dividido em duas partes, no mesmo formato do `06_STACK_POINTER.md`:
+Este capítulo está dividido em duas partes, no mesmo formato do capítulo *Stack Pointer (SP)*:
 
 - **Parte 1: o conceito geral.** O que é endianness, por que existem duas convenções e como escrever código que não depende delas. Nesta parte não aparece nenhum endereço nem registrador do Game Boy.
-- **Parte 2: no Game Boy clássico.** Onde o SM83 usa little-endian, a exceção curiosa do cabeçalho do cartucho e o que isso muda no emulador.
+- **Parte 2: no Game Boy clássico.** Onde o SM83 usa little-endian e a exceção curiosa do cabeçalho do cartucho.
 
-As operações de bits (`&`, `|`, `<<`, `>>`...) usadas nos exemplos estão explicadas no `01_BITS_E_BYTES.md`.
+As operações de bits (`&`, `|`, `<<`, `>>`...) usadas nos exemplos estão explicadas no capítulo *Bits, bytes e operações de bits*.
 
 ---
 
 # PARTE 1: Endianness em geral
 
-## 1. O problema: um valor maior que a caixinha
+## 1. O problema: um valor maior que um endereço de memória
 
 A memória guarda **um byte por endereço**. Um valor de 16 bits, como `0x12B0`, tem dois bytes (`12` e `B0`) e precisa de dois endereços. Alguém tem que decidir qual byte vai no endereço menor. Essa decisão se chama **endianness**, ou ordem dos bytes.
 
@@ -63,7 +63,7 @@ Cada ordem facilita uma coisa diferente, e cada fabricante escolheu a que ajudav
 **Quem usa cada uma:**
 
 | Convenção | Exemplos                                           |
-|-----------|----------------------------------------------------|
+| --------- | -------------------------------------------------- |
 | Little    | Intel 8080, Z80, 6502, x86 (todo PC atual)         |
 | Big       | Motorola 68000, IBM System/360, protocolos de rede |
 | As duas   | ARM e outras configuráveis (quase sempre little)   |
@@ -73,68 +73,34 @@ Cada ordem facilita uma coisa diferente, e cada fabricante escolheu a que ajudav
 Endianness só existe quando um valor **maior que um byte passa pela memória, por um arquivo ou pela rede**, byte por byte.
 
 | Situação                               | A ordem importa? | Por quê                         |
-|----------------------------------------|------------------|---------------------------------|
-| Valor numa variável `uint16_t`         | não              | não há "primeiro byte"          |
+| -------------------------------------- | ---------------- | ------------------------------- |
+| Valor inteiro dentro de um registrador | não              | não há "primeiro byte"          |
 | Contas com `+`, `>>`, `&`...           | não              | operam sobre o valor            |
 | Gravar na memória byte a byte          | sim              | alguém escolhe a ordem          |
 | Ler arquivo ou pacote de outra máquina | sim              | os dois lados precisam combinar |
 
 Por isso o `0x12B0 >> 8` dá `0x12` em qualquer computador: o deslocamento trabalha com o valor, e não com a ordem em que os bytes estão na memória.
 
-## 5. Escrever código que não depende da máquina
-
-Há dois jeitos de colocar um valor de 16 bits na memória. Só um deles funciona igual em todo computador.
-
-**Jeito frágil: copiar a variável inteira.** O resultado depende da ordem do computador onde o programa roda:
-
-```c
-uint16_t v = 0x12B0;
-memcpy(&memoria[0x0100], &v, 2);   // num PC (little): B0 12
-                                    // numa máquina big-endian: 12 B0
-```
-
-**Jeito robusto: separar os bytes com operações de bits.** Você escolhe a ordem no código, e ela sai igual em qualquer máquina:
-
-```c
-// grava em little-endian, sempre
-memoria[0x0100] = (uint8_t)(v & 0xFF);   // byte pequeno no endereço menor
-memoria[0x0101] = (uint8_t)(v >> 8);     // byte grande no endereço maior
-
-// lê em little-endian, sempre
-uint16_t lido = (uint16_t)((memoria[0x0101] << 8) | memoria[0x0100]);
-```
-
-Para descobrir a ordem do computador em que o programa está rodando, basta olhar o primeiro byte de uma variável:
-
-```c
-uint16_t x = 0x0102;
-uint8_t* p = (uint8_t*)&x;
-if (p[0] == 0x02) { /* little-endian */ } else { /* big-endian */ }
-```
-
-Num PC atual, sempre dá little-endian. Mesmo assim, o jeito robusto é o recomendado: o código mostra a ordem que você quer, sem depender da máquina.
-
-## 6. Resumo da Parte 1
+## 5. Resumo da Parte 1
 
 ```
 little-endian:  byte pequeno no endereço menor (B0 12 para 0x12B0)
 big-endian:     byte grande no endereço menor  (12 B0 para 0x12B0)
 regra:          olhe onde cada byte terminou, não a ordem em que foi gravado
 só importa:     quando o valor passa pela memória, arquivo ou rede, byte a byte
-no código:      separe e junte com >>, << e &, nunca dependa da ordem da máquina
 ```
 
 ---
 
 # PARTE 2: no Game Boy clássico (SM83)
 
-## 7. O SM83 é little-endian
+## 6. O SM83 é little-endian
 
 O SM83 vem da família do Intel 8080 e do Z80, que são little-endian. Num processador de 8 bits, isso combina com o jeito como a CPU lê as instruções: ao buscar um endereço de 16 bits embutido numa instrução, ela lê byte por byte, do endereço menor para o maior. Recebendo primeiro o byte pequeno, ela já pode começar a usá-lo enquanto busca o próximo. Esse é o motivo mais citado para a escolha; a Nintendo não documenta a razão.
 
-## 8. Onde o little-endian aparece
+## 7. Onde o little-endian aparece
 
-**1. Endereços dentro das instruções.** A ROM do seu Kirby começa, no endereço `0x0100`, com estes bytes:
+**1. Endereços dentro das instruções.** Quase todo cartucho começa, no endereço `0x0100`, com estes bytes:
 
 ```
 0x0100  00            NOP
@@ -161,30 +127,24 @@ Lendo de baixo para cima (`0xFFFC`, `0xFFFD`), aparece `D0 AF`: little-endian. A
 
 **3. `LD (nn), SP`.** Grava o SP em dois endereços seguidos: o byte pequeno em `nn` e o grande em `nn + 1`.
 
-## 9. A exceção: o checksum do cartucho é big-endian
+## 8. A exceção: o checksum do cartucho é big-endian
 
 O cabeçalho do cartucho guarda, em `0x014E` e `0x014F`, um checksum de 16 bits: a soma de todos os bytes da ROM, menos esses dois. Segundo o Pan Docs, esse valor é guardado em **big-endian**, ou seja, com o byte grande em `0x014E`. A própria Nintendo não confere esse checksum; ele só vale como curiosidade, e como prova de que o mesmo cartucho pode misturar as duas ordens.
 
-Conferi na ROM do Kirby:
+Um exemplo, com uma ROM cuja soma dê `0x3A7C`:
 
 ```
-0x014E  AD
-0x014F  F9
+0x014E  3A
+0x014F  7C
 
-soma calculada da ROM:      0xADF9
-lendo em big-endian:        0xADF9   ← bate
-lendo em little-endian:     0xF9AD   ← não bate
+soma calculada da ROM:      0x3A7C
+lendo em big-endian:        0x3A7C   ← bate
+lendo em little-endian:     0x7C3A   ← não bate
 ```
 
 Isso mostra que a ordem é uma combinação entre quem grava e quem lê, e não uma lei do hardware. A CPU é little-endian, mas quem gerou esse checksum escolheu big-endian, e quem for conferir precisa saber disso.
 
-## 10. O que isso muda no emulador
-
-- **Sempre monte e separe com operações de bits**, como na seção 5. O emulador roda num PC, que também é little-endian, então copiar um `uint16_t` inteiro para o array da memória até funcionaria. Mas funcionaria por coincidência, e esconderia a ordem que o Game Boy usa.
-- **A ordem do PUSH e a do little-endian são coisas diferentes.** O PUSH grava o byte grande primeiro (ordem no tempo); o little-endian diz onde cada byte termina (ordem nos endereços). O teste confere só onde cada byte terminou.
-- **O checksum global é a exceção.** Se um dia o emulador conferir esse checksum, ele precisa ler em big-endian.
-
-## 11. Resumo da Parte 2
+## 9. Resumo da Parte 2
 
 ```
 SM83:          little-endian (família 8080/Z80)
@@ -192,14 +152,15 @@ instruções:    JP 0x0150 fica C3 50 01 na ROM
 pilha:         grava o grande primeiro, mas ele cai no endereço maior
 LD (nn),SP:    pequeno em nn, grande em nn+1
 exceção:       checksum global do cartucho (0x014E–0x014F) é big-endian
-emulador:      montar com (grande << 8) | pequeno, separar com >> 8 e & 0xFF
+separar:       grande = valor >> 8, pequeno = valor & 0xFF
+juntar:        valor = (grande << 8) | pequeno
 ```
 
 ---
 
 # Cenários Gherkin
 
-Mesmo padrão de nomes do `06_STACK_POINTER.md`: "[ação ou condição] e deve [resultado esperado]", uma regra por cenário, Dado com valores concretos e os dois bytes de cada valor diferentes.
+Mesmo padrão de nomes do capítulo *Stack Pointer (SP)*: "[ação ou condição] e deve [resultado esperado]", uma regra por cenário, Dado com valores concretos e os dois bytes de cada valor diferentes.
 
 ## Comportamento geral
 
@@ -286,17 +247,17 @@ Funcionalidade: Valores de 16 bits no Game Boy
   Cenário: Empilhar um par e deve deixar o byte menos significativo no endereço menor
     Dado que o SP está em 0xFFFE
     E que o par a empilhar vale 0xAFD0
-    E que as caixinhas 0xFFFD e 0xFFFC contêm 0x00
+    E que os endereços 0xFFFD e 0xFFFC contêm 0x00
     Quando eu empilho o par
-    Então a caixinha 0xFFFC contém 0xD0
-    E a caixinha 0xFFFD contém 0xAF
+    Então o endereço 0xFFFC contém 0xD0
+    E o endereço 0xFFFD contém 0xAF
 
   Cenário: Gravar o ponteiro da pilha na memória e deve gravar o byte menos significativo primeiro
     Dado que o SP vale 0xFFF8
-    E que as caixinhas 0xC000 e 0xC001 contêm 0x00
+    E que os endereços 0xC000 e 0xC001 contêm 0x00
     Quando a CPU grava o SP a partir do endereço 0xC000
-    Então a caixinha 0xC000 contém 0xF8
-    E a caixinha 0xC001 contém 0xFF
+    Então o endereço 0xC000 contém 0xF8
+    E o endereço 0xC001 contém 0xFF
 
   Cenário: Ler o checksum global do cartucho e deve usar big-endian
     Dado que o cabeçalho contém 0xAD no endereço 0x014E
@@ -305,9 +266,4 @@ Funcionalidade: Valores de 16 bits no Game Boy
     Então o checksum é 0xADF9
 ```
 
-O cenário de empilhar também está no `06_STACK_POINTER.md`. Lá ele testa a pilha; aqui ele documenta a ordem dos bytes. Se o projeto tiver um executor de `.feature` um dia, vale manter só um dos dois.
-
-## Referências
-
-- [Pan Docs: The Cartridge Header](https://gbdev.io/pandocs/The_Cartridge_Header.html), para o checksum global em big-endian.
-- `01_BITS_E_BYTES.md`, para as operações de bits usadas para separar e juntar os bytes.
+O cenário de empilhar também está no capítulo *Stack Pointer (SP)*. Lá ele testa a pilha; aqui ele documenta a ordem dos bytes. Se o projeto tiver um executor de cenários Gherkin um dia, vale manter só um dos dois.
