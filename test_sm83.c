@@ -176,7 +176,7 @@ void test_FDE_cycle() {
 		printf("	FAIL\n");
 		printf("Got value: %x, Expected value: %x", memory_value3, expected3);
 	}
-	printf("Decode a opcode with only one byte");
+	printf("Decode a opcode NOP that do nothing\n");
 	Memory mem3 = {0};
 	Registers reg3 = {
 		.SP = 0xFFFE,
@@ -198,7 +198,75 @@ void test_FDE_cycle() {
 	} else {
 		printf("	FAIL\n");
 	}
-	decode(memory_value4);
+	Instruction decoded_info = decode(memory_value4);
+	//{ operação: "LD", destino: "BC", origem: "n16", qtd_bytes_operandos: 2, data: [] }
+	Instruction expected5 = {
+		.operation		= 0x00
+	};
+	if(decoded_info.operation == expected5.operation){
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	printf("Decode a opcode with more than one byte in operands\n");
+	Memory mem4 = {0};
+	Registers reg4 = {
+		.SP = 0xFFFE,
+		.PC = 0x0101,	
+		.A = 0x01,
+		.B = 0x00,
+		.C = 0x13,
+		.D = 0x00,
+		.E = 0xD8,
+		.F = 0xB0,
+		.H = 0x01,
+		.L = 0x4D
+	};
+	mem_write(&mem4, 0x0101, 0xC3);
+	mem_write(&mem4, 0x0102, 0x50);
+	mem_write(&mem4, 0x0103, 0x01);
+	uint8_t memory_value5 = fetch(&mem4, &reg4);
+	uint8_t expected6 = 0xC3;
+	if(memory_value5 == expected6 && reg4.PC == 0x0102) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	Instruction decoded_info1 = decode(memory_value5);
+	Instruction expected7 = {
+		.operation		= 0xC3,
+		.destiny		= OP_PARAM_PC,
+		.source			= OP_PARAM_A16,
+		.operandBytesAmount	= 2,
+	};
+	if(decoded_info1.operation == expected7.operation){
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+		printf("	Got: %x, Expected: %x\n", decoded_info1.operation, expected7.operation);
+	}
+	if(decoded_info1.destiny == expected7.destiny){
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	if(decoded_info1.source == expected7.source){
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	if(decoded_info1.operandBytesAmount == expected7.operandBytesAmount) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	if(decoded_info1.data[0] == expected7.data[0] && 
+		decoded_info1.data[1] == expected7.data[1]) {
+		printf("	PASS\n");
+	} else {
+		printf("	FAIL\n");
+	}
+	//TODO - Preciso criar o teste para o 0xCB
 }
 
 int main(void) {

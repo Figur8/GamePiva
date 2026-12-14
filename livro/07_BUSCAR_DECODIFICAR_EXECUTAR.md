@@ -193,6 +193,8 @@ Um disassembler faz o mesmo caminho até buscar os operandos. Na última etapa, 
 
 Os operandos são os bytes extras depois do opcode (seção 4.1). Os nomes que os manuais usam para eles (`n8`, `n16`, `a8`, `a16` e `e8`) e o que cada um significa estão na seção 3 do capítulo *Nomenclatura*.
 
+O tamanho do operando diz quantos bytes buscar. O tipo diz o que a execução faz com eles: usar como número, ler ou gravar a memória naquele endereço, ou somar ao PC para saltar. O mesmo byte `0x44` vira um número no `LD A, n8`, o endereço `0xFF44` no `LDH A, (a8)` e um salto de 68 bytes no `JR e8`. Por isso, ao decodificar, a CPU precisa saber o tipo de cada operando, e não só quantos bytes ele tem.
+
 ## 12. Passo a passo: as duas primeiras instruções de um cartucho
 
 Quase todo cartucho começa com os mesmos quatro bytes, a partir de `0x0100`, são:
@@ -398,112 +400,134 @@ Funcionalidade: Buscar bytes do programa
 
 Funcionalidade: Decodificar um opcode
 
-  Regra: decodificar recebe o opcode e devolve uma descrição da
-  instrução com quatro campos, nesta ordem:
-    operação            o que a execução vai fazer
-    bytes de operando   quantos bytes buscar depois do opcode (0, 1 ou 2)
-    destino             onde o resultado fica
-    origem              de onde vem o valor; n8 e n16 querem dizer
-                        "o operando que vai ser buscado"
-  Um campo que a instrução não usa vale "—". Decodificar não lê os
-  operandos, não executa, não mexe no PC e não gasta tempo.
+  Regra: decodificar é a CPU identificar, pelo opcode que acabou de
+  buscar, qual instrução vai executar: o que ela faz, quantos bytes a
+  instrução tem depois do opcode e o que cada um desses bytes é.
+  Decodificar não muda nenhum registrador, não anda o PC e não gasta
+  tempo.
 
-  Cenário: Decodificar um opcode sem operandos e deve dizer que não há bytes para buscar
-    Dado o opcode 0x00
+  Cenário: Decodificar um opcode sem operandos e deve identificar que a instrução não tem mais bytes
+    Dado que a CPU acabou de buscar o opcode 0x00
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação | bytes de operando | destino | origem |
-      | nada     | 0                 | —       | —      |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é não fazer nada (NOP)
+    E a instrução não tem mais nenhum byte depois do opcode
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
-  Cenário: Decodificar um opcode com um operando e deve pedir 1 byte do tipo n8
-    Dado o opcode 0x06
+  Cenário: Decodificar um opcode com um operando e deve identificar que a instrução tem mais 1 byte, que é um número
+    Dado que a CPU acabou de buscar o opcode 0x06
     E que B vale 0x00
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação | bytes de operando | destino | origem |
-      | copiar   | 1                 | B       | n8     |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é copiar para o B o byte que vem a seguir (LD B, n8)
+    E a instrução tem mais 1 byte depois do opcode, que é um número
     E B continua 0x00
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
-  Cenário: Decodificar um opcode com dois operandos e deve pedir 2 bytes do tipo n16
-    Dado o opcode 0x01
+  Cenário: Decodificar um opcode com dois operandos e deve identificar que a instrução tem mais 2 bytes, que formam um número
+    Dado que a CPU acabou de buscar o opcode 0x01
     E que B vale 0x00 e C vale 0x00
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação | bytes de operando | destino | origem |
-      | copiar   | 2                 | BC      | n16    |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é copiar para o par BC os 2 bytes que vêm a seguir (LD BC, n16)
+    E a instrução tem mais 2 bytes depois do opcode, que formam um número com o byte baixo primeiro
     E B e C continuam 0x00
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
+  Cenário: Decodificar uma leitura com endereço de 1 byte e deve identificar que o byte seguinte é parte de um endereço
+    Dado que a CPU acabou de buscar o opcode 0xF0
+    E que A vale 0x00
+    E que o PC vale 0x0201
+    E que o contador de T-cycles vale 104
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é copiar para o A o byte que está no endereço 0xFF00 mais o byte que vem a seguir (LDH A, (a8))
+    E a instrução tem mais 1 byte depois do opcode, que é a parte baixa de um endereço
+    E A continua 0x00
+    E o PC continua 0x0201
+    E o contador de T-cycles continua 104
+
+  Cenário: Decodificar uma gravação com endereço de 2 bytes e deve identificar que os bytes seguintes formam um endereço
+    Dado que a CPU acabou de buscar o opcode 0x08
+    E que o SP vale 0xABCD
+    E que o PC vale 0x0201
+    E que o contador de T-cycles vale 104
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é gravar o SP na memória, no endereço formado pelos 2 bytes que vêm a seguir (LD (a16), SP)
+    E a instrução tem mais 2 bytes depois do opcode, que formam um endereço com o byte baixo primeiro
+    E o SP continua 0xABCD
+    E o PC continua 0x0201
+    E o contador de T-cycles continua 104
+
+  Cenário: Decodificar um salto curto e deve identificar que o byte seguinte é uma distância
+    Dado que a CPU acabou de buscar o opcode 0x18
+    E que o PC vale 0x0201
+    E que o contador de T-cycles vale 104
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é saltar para perto, somando ao PC o byte que vem a seguir (JR e8)
+    E a instrução tem mais 1 byte depois do opcode, que é uma distância com sinal
+    E o PC continua 0x0201
+    E o contador de T-cycles continua 104
+
   Cenário: Decodificar o mesmo byte sem prefixo e deve usar a tabela principal
-    Dado o opcode 0x37, sem prefixo
+    Dado que a CPU acabou de buscar o opcode 0x37, sem prefixo
     E que F vale 0x00
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação       | bytes de operando | destino | origem |
-      | ligar a flag C | 0                 | F       | —      |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é ligar a flag C (SCF)
+    E a instrução não tem mais nenhum byte depois do opcode
     E F continua 0x00
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
   Cenário: Decodificar o mesmo byte depois do prefixo e deve usar a segunda tabela
-    Dado o opcode 0x37, depois do prefixo 0xCB
+    Dado que a CPU acabou de buscar o prefixo 0xCB e, depois dele, o opcode 0x37
     E que A vale 0x12
     E que o PC vale 0x0202
     E que o contador de T-cycles vale 108
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação          | bytes de operando | destino | origem |
-      | trocar as metades | 0                 | A       | A      |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é trocar as duas metades do A (SWAP A)
+    E a instrução não tem mais nenhum byte depois do opcode
     E A continua 0x12
     E o PC continua 0x0202
     E o contador de T-cycles continua 108
 
   Cenário: Decodificar uma cópia entre registradores e deve escolher destino e origem pelos bits
-    Dado o opcode 0x50 (01 010 000)
+    Dado que a CPU acabou de buscar o opcode 0x50 (01 010 000)
     E que B vale 0x7C e D vale 0x00
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação | bytes de operando | destino | origem |
-      | copiar   | 0                 | D       | B      |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é copiar o B para o D (LD D, B)
+    E o destino D vem dos bits 010 e a origem B vem dos bits 000
+    E a instrução não tem mais nenhum byte depois do opcode
     E D continua 0x00
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
-  Cenário: Decodificar 0x76 e deve devolver a parada da CPU em vez de uma cópia
-    Dado o opcode 0x76
+  Cenário: Decodificar 0x76 e deve identificar a parada da CPU em vez de uma cópia
+    Dado que a CPU acabou de buscar o opcode 0x76
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação    | bytes de operando | destino | origem |
-      | parar a CPU | 0                 | —       | —      |
+    Quando a CPU decodifica o opcode buscado
+    Então a instrução é parar a CPU até chegar uma interrupção (HALT)
+    E a instrução não tem mais nenhum byte depois do opcode
     E a CPU continua rodando
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
-  Cenário: Decodificar um opcode que não existe e deve dizer que ele não existe
-    Dado o opcode 0xD3
+  Cenário: Decodificar um opcode que não existe e deve identificar que ele não corresponde a nenhuma instrução
+    Dado que a CPU acabou de buscar o opcode 0xD3
     E que o PC vale 0x0201
     E que o contador de T-cycles vale 104
-    Quando eu decodifico o opcode
-    Então recebo a descrição:
-      | operação   | bytes de operando | destino | origem |
-      | não existe | 0                 | —       | —      |
+    Quando a CPU decodifica o opcode buscado
+    Então o opcode 0xD3 não corresponde a nenhuma instrução do SM83
     E o PC continua 0x0201
     E o contador de T-cycles continua 104
 
@@ -556,6 +580,71 @@ Funcionalidade: Executar uma instrução por vez
     Então o emulador para
     E informa o opcode 0xD3 no endereço 0x0200
     E o contador de T-cycles continua 300
+
+Funcionalidade: Usar os bytes de operando conforme o tipo
+
+  Regra: o tipo do operando decide o que a execução faz com os bytes
+  buscados. n é usado como número, a como endereço da memória (ou como
+  destino do salto, no JP), e e como distância somada ao PC.
+
+  Cenário: Executar LD A, n8 com o byte 0x44 e deve copiar o próprio byte
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200 e 0x0201 contêm 0x3E e 0x44
+    E que A vale 0x00
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então A vale 0x44
+    E o PC vale 0x0202
+    E o contador de T-cycles vale 108
+
+  Cenário: Executar LDH A, (a8) com o byte 0x44 e deve ler a memória em 0xFF44
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200 e 0x0201 contêm 0xF0 e 0x44
+    E que o endereço 0xFF44 contém 0x90
+    E que A vale 0x00
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então A vale 0x90
+    E o PC vale 0x0202
+    E o contador de T-cycles vale 112
+
+  Cenário: Executar JR e8 com o byte 0x44 e deve saltar 68 bytes para frente
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200 e 0x0201 contêm 0x18 e 0x44
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então o PC vale 0x0246
+    E o contador de T-cycles vale 112
+
+  Cenário: Executar JR e8 com o byte 0xFA e deve voltar 6 bytes
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200 e 0x0201 contêm 0x18 e 0xFA
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então o PC vale 0x01FC
+    E o contador de T-cycles vale 112
+
+  Cenário: Executar LD SP, n16 com os bytes 00 C0 e deve copiar o valor 0xC000
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200, 0x0201 e 0x0202 contêm 0x31, 0x00 e 0xC0
+    E que o SP vale 0xFFFE
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então o SP vale 0xC000
+    E o PC vale 0x0203
+    E o contador de T-cycles vale 112
+
+  Cenário: Executar LD (a16), SP com os bytes 00 C0 e deve gravar o SP no endereço 0xC000
+    Dado que o PC vale 0x0200
+    E que os endereços 0x0200, 0x0201 e 0x0202 contêm 0x08, 0x00 e 0xC0
+    E que o SP vale 0xABCD
+    E que o contador de T-cycles vale 100
+    Quando eu executo um passo
+    Então o endereço 0xC000 contém 0xCD
+    E o endereço 0xC001 contém 0xAB
+    E o SP continua 0xABCD
+    E o PC vale 0x0203
+    E o contador de T-cycles vale 120
 
 Funcionalidade: Quanto tempo cada etapa gasta
 
@@ -652,8 +741,8 @@ Funcionalidade: Instruções com prefixo
 
 Nos dois cenários de executar um opcode desconhecido, o contador não anda porque a instrução não chegou a ser executada: o emulador para antes de contar o tempo dela. No hardware real, um opcode que não existe trava a CPU, e a partir daí o tempo deixa de importar.
 
-Os cenários de decodificar conferem só a descrição que sai do decodificar, campo por campo. Por isso nenhum registrador muda, o PC não anda e o contador continua igual: buscar os operandos e executar são as etapas seguintes, cada uma com a sua funcionalidade. O par `0x37` / `CB 37` é o caso mais claro: o mesmo byte vira duas descrições diferentes conforme o que veio antes, e as duas aparecem executadas na funcionalidade do prefixo.
+Os cenários de decodificar descrevem o que o opcode buscado significa, segundo o manual do SM83: qual instrução é, quantos bytes ela tem depois do opcode e o que esses bytes são. No chip, decodificar não deixa nada visível de fora: nenhum registrador muda, o PC não anda e nada sai no barramento. Por isso o Então de cada cenário diz o que a instrução é, e as últimas linhas mostram que nada aconteceu ainda. Buscar os operandos e executar são as etapas seguintes, cada uma com a sua funcionalidade. O par `0x37` / `CB 37` é o caso mais claro: o mesmo byte vira duas instruções diferentes conforme o que veio antes, e as duas aparecem executadas na funcionalidade do prefixo.
 
-A descrição não traz o nome da instrução. O nome que os manuais usam, como `LD B, n8`, é só um jeito de escrever esses mesmos campos para humanos lerem: operação `LD` (copiar), destino `B`, origem `n8`. Quem precisa do nome é o disassembler, que escreve a instrução em vez de executá-la.
+O nome entre parênteses, como `LD B, n8`, é o jeito de os manuais escreverem a instrução para humanos lerem. A CPU não usa esse nome.
 
 Os cenários do prefixo dependem também das flags: o `SCF` liga o C e desliga N e H; o `SWAP` deixa todas em 0 quando o resultado não é zero.

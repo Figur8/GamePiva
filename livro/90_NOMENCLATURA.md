@@ -48,7 +48,7 @@ Uma instrução escrita no manual tem o mnemônico e, depois, até dois alvos se
 
 Os manuais escrevem um nome curto no lugar do operando para dizer **o que esse byte extra significa**. O nome tem uma letra e um número:
 
-- a letra diz o que o byte é: **n** = número, **a** = endereço (*address*), **e** = quanto andar (deslocamento);
+- a letra diz o que o byte é: **n** = número, **a** = endereço (*address*), **e** = deslocamento (uma distância somada ao PC para saltar);
 - o número diz quantos bits: **8** = 1 byte, **16** = 2 bytes.
 
 As fontes não usam exatamente os mesmos nomes. A tabela de opcodes do gbdev separa número (`n8`, `n16`) de endereço (`a8`, `a16`). O manual do montador RGBDS escreve `n16` também para endereços. Este livro usa os nomes da tabela do gbdev, porque ela deixa claro quando o byte é um endereço.
@@ -75,7 +75,7 @@ Vem em dois bytes, com o byte baixo primeiro (little-endian, veja o capítulo *B
 
 ### a16: um endereço de 2 bytes
 
-Igual ao n16, mas o número é um lugar da memória: para onde pular, ou onde ler ou gravar.
+Igual ao n16, mas o número é um lugar da memória: para onde pular, ou onde ler ou gravar. Os parênteses fazem a diferença: sem parênteses, como no `JP a16`, o endereço vai direto para o PC; entre parênteses, como no `LD (a16), SP`, a instrução lê ou grava a memória naquele endereço.
 
 ```
    bytes:  C3 50 01       JP a16
@@ -93,15 +93,28 @@ Igual ao n16, mas o número é um lugar da memória: para onde pular, ou onde le
            A = o byte que está em 0xFF44
 ```
 
-### e8: quanto andar
+### e8: um deslocamento, para saltar perto
 
-Um número com sinal, de −128 a +127, que é somado ao PC: positivo pula para frente, negativo volta. O `0xFA` vale −6 em complemento de dois (seção 3 do capítulo *Bits, bytes e operações de bits*).
+Um salto comum traz o endereço de destino inteiro, em 2 bytes (`a16`). Um salto com `e8` traz só a **distância** até o destino, em 1 byte. A CPU soma essa distância ao PC, e o resultado é o endereço onde o programa continua.
+
+A distância pode ser para frente ou para trás, então o byte é um número com sinal:
+
+- de `0x00` a `0x7F`, é positivo (0 a +127): o salto vai para frente;
+- de `0x80` a `0xFF`, é negativo (−128 a −1): o salto volta.
+
+O `0xFA`, por exemplo, vale −6 em complemento de dois (seção 3 do capítulo *Bits, bytes e operações de bits*).
+
+A distância é contada a partir do PC **depois** da instrução inteira, porque quando a execução começa o PC já passou do opcode e do operando (seção 6 do capítulo *Buscar, decodificar, executar*).
 
 ```
-   bytes:  18 FA          JR e8      (começando em 0x0200)
-   a CPU:  busca 18 (PC = 0x0201), busca FA (PC = 0x0202)
-           PC = 0x0202 − 6 = 0x01FC
+   bytes:  18 FA          JR e8      (instrução em 0x0200 e 0x0201)
+
+   depois de buscar os 2 bytes:   PC = 0x0202
+   soma a distância:              0x0202 + (−6) = 0x01FC
+   o programa continua em         0x01FC
 ```
+
+Ele existe porque saltos curtos são muito comuns, principalmente para voltar ao começo de um laço de poucas instruções. Com `e8`, o salto tem 2 bytes em vez de 3 e gasta 12 T-cycles em vez de 16. O preço é o alcance: só dá para chegar a 128 bytes para trás ou 127 para frente.
 
 ### Resumo dos tipos de operando
 
@@ -111,7 +124,40 @@ Um número com sinal, de −128 a +127, que é somado ao PC: positivo pula para 
 | `n16` | 2 bytes | um número, byte baixo primeiro        | `21 34 12` = `LD HL, 0x1234` |
 | `a16` | 2 bytes | um endereço, byte baixo primeiro      | `C3 50 01` = `JP 0x0150`     |
 | `a8`  | 1 byte  | a parte baixa de um endereço `0xFFxx` | `F0 44` = `LDH A, (0xFF44)`  |
-| `e8`  | 1 byte  | quanto somar ao PC, com sinal         | `18 FA` = `JR -6`            |
+| `e8`  | 1 byte  | uma distância com sinal, somada ao PC | `18 FA` = `JR -6`            |
+
+### Mesmo tamanho, sentidos diferentes
+
+O tamanho do operando diz **quantos** bytes buscar depois do opcode. Ele não diz **o que fazer** com esses bytes. Quem diz é o tipo.
+
+Com 1 byte, o mesmo `0x44` vira três coisas diferentes:
+
+```
+   3E 44   LD A, n8        0x44 é um número        A recebe 0x44
+   F0 44   LDH A, (a8)     0x44 é um endereço      A recebe o byte que está em 0xFF44
+   18 44   JR e8           0x44 é uma distância    o PC soma +68 e o programa salta
+```
+
+Com 2 bytes, os mesmos `00 C0` (o valor `0xC000`, um endereço da RAM de trabalho) também viram três coisas:
+
+```
+   31 00 C0   LD SP, n16      número                 SP recebe 0xC000
+   C3 00 C0   JP a16          para onde saltar       PC recebe 0xC000
+   08 00 C0   LD (a16), SP    onde gravar            o SP é gravado em 0xC000 e 0xC001
+```
+
+O tipo muda também o tempo, porque cada leitura, escrita ou passo interno gasta mais 4 T-cycles:
+
+| Instrução      | Bytes | Acessos além das buscas       | T-cycles |
+| -------------- | ----- | ----------------------------- | -------- |
+| `LD A, n8`     | 2     | nenhum                        | 8        |
+| `LDH A, (a8)`  | 2     | 1 leitura                     | 12       |
+| `JR e8`        | 2     | 1 passo interno (somar ao PC) | 12       |
+| `LD SP, n16`   | 3     | nenhum                        | 12       |
+| `JP a16`       | 3     | 1 passo interno (gravar o PC) | 16       |
+| `LD (a16), SP` | 3     | 2 escritas                    | 20       |
+
+Por isso, ao decodificar, a CPU precisa saber o tipo de cada operando, e não só quantos bytes ele tem. Só com o tamanho, `LD A, n8` e `LDH A, (a8)` ficariam iguais, mas um copia o próprio byte e o outro lê a memória.
 
 ## 4. Os nomes que ficam no lugar dos registradores
 

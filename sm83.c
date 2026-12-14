@@ -27,3 +27,23 @@ uint8_t fetch(Memory* mem, Registers* reg) {
 		
 	return value;
 };
+
+Instruction decode(uint8_t byte_found){
+	Instruction decoded_instruction;
+	switch (byte_found) {
+		case 0xC3:
+			decoded_instruction = (Instruction){
+				.operation		= 0xC3,
+				.destiny		= OP_PARAM_PC,
+				.source			= OP_PARAM_A16,
+				.operandBytesAmount	= 2
+			};
+			break;
+		default:
+			decoded_instruction = (Instruction){
+				.operation	= 0x00,
+			};
+			break;
+	}
+	return decoded_instruction; 
+};
